@@ -2,6 +2,7 @@ import {
   BufferAttribute, BufferGeometry, Color, DataTexture, Float32BufferAttribute,
   Group, InstancedMesh, LineSegments, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3,
 } from "three";
+import { clippedLayerMesh } from "./clipped-preview.mjs";
 
 function crossSection(width, height, steps) {
   const half = height / 2, flat = (width - height) / 2;
@@ -139,7 +140,16 @@ export function addPrintLayers(group, plan, model, scale, materials) {
     group.add(layer);
     const bottom = (stackHeight / 2 - index * pitch - height) * scale;
     if (tracks.length) {
-      layer.add(plan.deposited&&count>12000
+      if(plan.solidGeometry){
+        const tint=new Color();
+        const data=clippedLayerMesh(layers[index],plan,model,profile,profileFraction,bottom,scale,
+          track=>tint.set(track.color??0xdf8b49).toArray());
+        const geometry=new BufferGeometry();
+        geometry.setAttribute("position",new BufferAttribute(data.positions,3));
+        geometry.setAttribute("normal",new BufferAttribute(data.normals,3));
+        geometry.setAttribute("color",new BufferAttribute(data.colors,3));
+        layer.add(new Mesh(geometry,materials.road[0]));
+      }else layer.add(plan.deposited&&count>12000
         ? repeatedRoadMesh(tracks,profile,width,bottom,model,scale,materials.road[0])
         : new Mesh(strandGeometry(tracks,profile,bottom,model,scale,height),materials.road[0]));
     }

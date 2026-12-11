@@ -17,12 +17,12 @@ test('live hexagonal one/two-layer specimens export the current watertight A and
       const el=document.getElementById(id);el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
     }
   });
-  const resolved=()=>page.waitForFunction(()=>phaseResult?.phaseA&&model.width===9,null,{timeout:60000});
+  const resolved=()=>page.waitForFunction(()=>phaseResult?.ready&&model.width===9,null,{timeout:60000});
   await resolved();
   assert.equal(await page.locator('#connectBoundaries').getAttribute('aria-pressed'),'true');
   assert.equal(await page.evaluate(()=>phaseResult.components[0]),1);
   await page.locator('#totalLayers').fill('2');
-  await page.waitForFunction(()=>model.grids.length===2&&phaseResult?.layerA?.length===2,null,{timeout:60000});
+  await page.waitForFunction(()=>model.grids.length===2&&phaseResult?.ready&&model.grids.length===2,null,{timeout:60000});
   assert.equal(await page.evaluate(()=>phaseResult.components[0]),1);
   await page.locator('#enablePhase').check();
   await page.waitForFunction(()=>phaseResult?.phaseB,null,{timeout:60000});

@@ -1,4 +1,6 @@
 import { build } from "esbuild";
+import {readFile,writeFile} from "node:fs/promises";
+import {createHash} from "node:crypto";
 
 const worker = await build({
   entryPoints: ["src/phase-worker.mjs"],
@@ -16,4 +18,10 @@ await build({
     },
   }],
 });
+
+// A new deployment must not load a previously cached geometry engine.
+const revision=createHash("sha256").update(await readFile("grain-3d.bundle.js")).digest("hex").slice(0,12);
+const html=await readFile("index.html","utf8");
+await writeFile("index.html",html.replace(/src="\.\/grain-3d\.bundle\.js(?:\?v=[^"]*)?"/,
+  `src="./grain-3d.bundle.js?v=${revision}"`));
 

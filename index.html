@@ -231,7 +231,7 @@ dialog p{font-size:.86rem;line-height:1.45}
   <div class="grain-colors" id="grainColors" role="group" aria-label="Grain color"><span>Grain color</span><span id="colorSwatches"></span><label class="color-picker">Custom<input type="color" id="grainColor" aria-label="Custom grain color" value="#df8b49" disabled></label></div>
   <div class="print-tools" id="printTools" hidden>
     <label>Display<select id="renderStyle"><option value="print">Printed strands</option><option value="layer">Printed layer</option><option value="solid">Solid grains</option></select></label>
-    <label id="strandControl" title="Width of the deposited strand in the XY plane">Strand diameter / mm<input id="strandWidth" type="number" min="0.01" step="any" value="0.6"></label>
+    <label id="strandControl" title="Width of the deposited strand in the XY plane">Strand diameter / mm<input id="strandWidth" type="number" min="0.1" step="0.1" value="0.6"></label>
     <p id="printError" class="print-error" role="alert" hidden></p>
   </div>
   <div class="cell-tools" id="cellTools" hidden>
@@ -252,7 +252,7 @@ dialog p{font-size:.86rem;line-height:1.45}
     <span id="viewHelp" class="view-help" hidden><span class="mouse-help">Drag to rotate · Scroll to zoom · Right-drag to pan</span><span class="touch-help">One finger to rotate · Pinch to zoom · Two fingers to pan</span><span> · Select a grain to edit or delete</span></span>
   </div>
   <div class="boundary-controls">
-    <button type="button" id="connectBoundaries" class="merge-control" aria-pressed="true" title="Add bonded full-height grain-boundary bands">Connect grain boundaries</button>
+    <button type="button" id="connectBoundaries" class="merge-control" aria-pressed="true" title="Connect roads with local printable links, without closed grain rings">Connect grain boundaries</button>
     <button type="button" id="mergeGrains" class="merge-control" aria-pressed="false" title="Realign and join strands across adjacent grains with matching angles">Merge matching grains</button>
   </div>
 </div>
@@ -264,7 +264,7 @@ dialog p{font-size:.86rem;line-height:1.45}
 <section class="section" id="geometry"><h2>Sample Dimensions</h2><div class="grid"><label>Length / mm<input id="width" type="number" min="1" max="250" step="any" value="35" required></label><label>Width / mm<input id="height" type="number" min="1" max="250" step="any" value="24" required></label><label>Cell edge / mm<input id="edge" type="number" min=".25" max="50" step="any" value="2" required></label></div></section>
 <section class="section">
   <h2>Print spacing and fill</h2>
-    <label title="Distance between rod centerlines before local seam adjustments">Rod center spacing / mm<input id="rodSpacing" form="spacing-editor" type="number" step="any" placeholder="Auto" aria-describedby="spacingHint"></label>
+    <label title="Distance between rod centerlines before local seam adjustments">Rod center spacing / mm<input id="rodSpacing" form="spacing-editor" type="number" step="0.1" placeholder="Auto" aria-describedby="spacingHint"></label>
     <p class="sub" id="spacingHint"></p>
   <p class="sub"><strong id="fillRate" role="status">Calculating fill…</strong></p>
 </section>
@@ -278,6 +278,7 @@ dialog p{font-size:.86rem;line-height:1.45}
   <h2>Two-material geometry</h2>
   <label class="phase-toggle"><input type="checkbox" id="enablePhase"> Generate complementary material B</label>
   <fieldset id="phaseControls" hidden>
+    <p class="sub">A and B use the strand diameter as their minimum road/channel width. B occupies a connected outer frame and grain channels; local A links preserve connectivity.</p>
     <div class="grid">
       <label>First layer<input type="number" id="phaseFirst" form="phase-editor" min="1" step="1" value="1"></label>
       <label>Last layer<input type="number" id="phaseLast" form="phase-editor" min="1" step="1" placeholder="All"></label>
@@ -356,7 +357,7 @@ dialog p{font-size:.86rem;line-height:1.45}
     <div class="dialog-actions"><button id="cancelAngle" type="button">Cancel</button><button type="submit" class="primary">Apply angle</button></div>
   </form>
 </dialog>
-<script src="./grain-3d.bundle.js"></script>
+<script src="./grain-3d.bundle.js?v=210e55c2e20c"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -518,7 +519,7 @@ function build(){
         x+=dx;y+=dy;
         const templateId=[row,col,slot].join(":");
         const [dq,dr]=basis[slot];
-        return {id:layer+":"+templateId,templateId,x,y,column,q:col+dq,r:row+dr,slot,points:clipPolygon(polygon(x,y,edge),width,height)};
+        return {id:layer+":"+templateId,templateId,x,y,column,q:col+dq,r:row+dr,slot,points:Grain3D.clipToRectangle(Grain3D.hexCell(col+dq,row+dr,edge,[dx,dy]),width,height)};
       }).filter(c=>Math.abs(c.points.reduce((area,[x,y],i)=>{
         const next=c.points[(i+1)%c.points.length];
         return area+x*next[1]-y*next[0];
@@ -658,6 +659,7 @@ function render(){
   if(model?.program!==program) return;
   const current=+$("layer").value||0;
   const {grids,layers,layouts}=model;
+  const area=grids[current].reduce((sum,c)=>sum+Math.abs(c.points.reduce((a,p,i)=>{const q=c.points[(i+1)%c.points.length];return a+p[0]*q[1]-p[1]*q[0];},0))/2,0);
   const cell=getSelectedCell(current);
   selectedCellId=cell?.id??null;
   const canUndo=deletedGrains[program].size>0;
@@ -683,7 +685,7 @@ function render(){
   const guide=program==="line"?showLineEditor(current):null;
   if(program!=="line") { showUnit(current,cell); showLayerRows(); }
   const sequenceLabel=program==="face"?faceAngles[current]+"° layer":(program==="line"?"Line template ":"Layer unit ")+(layers[current]+1);
-  $("stats").textContent="Layer "+(current+1)+" of "+grids.length+" · "+sequenceLabel+" · Stack "+layouts[current]+" · "+grids[current].length+" cells";
+  $("stats").textContent="Layer "+(current+1)+" of "+grids.length+" · "+sequenceLabel+" · Stack "+layouts[current]+" · "+grids[current].length+" cells · Cell coverage "+(100*area/(model.width*model.height)).toFixed(2)+"%";
   updateVolume();
   if(mode==="three") renderThree(current,cell??guide);
   if(mode!=="three"||$("interactive").dataset.status==="error") renderSvg(zoom,pan);
@@ -779,7 +781,7 @@ function renderThree(layer,cell){
     let geometry=phasePreview;
     if(geometry&&style==="layer") geometry={...geometry,phases:{...geometry.phases,
       layerOnly:true,phaseA:phaseResult.layerA[layer],phaseB:phaseResult.layerB?.[layer]}};
-    preview.update(model,layer,geometry,style==="layer"&&!geometry,cell);
+    preview.update(model,layer,geometry??plan,style==="layer"&&!geometry,cell);
   }catch(error){
     preview.update(model,layer,null,false,cell);
     $("printError").textContent=error.message;
@@ -790,11 +792,13 @@ function renderThree(layer,cell){
 function getRoadSpacing(){
   const input=$("rodSpacing");
   const width=$("strandWidth").valueAsNumber;
-  const maximum=Math.max(width,2*model.edge);
-  input.min=width;
+  const minimum=$("enablePhase").checked?2*width:width;
+  const maximum=Math.max(minimum,2*model.edge);
+  input.min=minimum;
   input.max=maximum;
-  $("spacingHint").textContent="Center-to-center range: "+round(width)+"–"+round(maximum)+" mm. Blank uses automatic spacing.";
+  $("spacingHint").textContent="Center-to-center range: "+round(minimum)+"–"+round(maximum)+" mm · 0.1 mm steps. Blank uses automatic spacing.";
   if(!input.value&&!input.validity.badInput) return undefined;
+  if(input.valueAsNumber<minimum){$("spacingHint").textContent+=" Applied minimum: "+round(minimum)+" mm.";return minimum;}
   if(!input.checkValidity()) throw Error("Set rod center spacing within the displayed range.");
   return input.valueAsNumber;
 }
@@ -803,8 +807,10 @@ function getPrintPlan(){
   const diameter=$("strandWidth").valueAsNumber;
   if(!Number.isFinite(diameter)||diameter<0.01) throw Error("Enter a strand diameter of at least 0.01 mm.");
   const spacing=getRoadSpacing();
+  const dual=$("enablePhase").checked;
+  if(printPlan?.dualMaterial!==dual) plannedModel=null;
   if(plannedModel!==model||plannedWidth!==diameter||plannedSpacing!==spacing){
-    printPlan=Grain3D.planPrint(model,diameter,spacing);
+    printPlan=Grain3D.planPrint({...model,dualMaterial:dual},diameter,spacing);
     plannedSpacing=spacing;
     plannedModel=model;
     plannedWidth=diameter;
@@ -1024,13 +1030,11 @@ $("grainColor").onchange=event=>colorSelected(event.target.value);
 $("mergeGrains").onclick=()=>{
   mergeGrains=!mergeGrains;
   $("mergeGrains").setAttribute("aria-pressed",mergeGrains);
-  if($("renderStyle").value==="solid") $("renderStyle").value="layer";
   update();
 };
 $("connectBoundaries").onclick=()=>{
   connectBoundaries=!connectBoundaries;
   $("connectBoundaries").setAttribute("aria-pressed",connectBoundaries);
-  if($("renderStyle").value==="solid") $("renderStyle").value="layer";
   update();
 };
 $("unit").addEventListener("click",event=>{
@@ -1425,14 +1429,14 @@ async function exportModel(format){
     const plan=getPrintPlan();
     updateVolume();
     const deadline=Date.now()+60000;
-    while(!phaseResult?.phaseA){
+    while(!phaseResult?.ready){
       if(phaseResult?.error) throw Error(phaseResult.error);
       if(plan!==requestedPlan) throw Error("The design changed. Export the updated geometry again.");
       if(Date.now()>deadline) throw Error("Geometry calculation is taking too long. Reduce the sample size and export again.");
       await new Promise(resolve=>setTimeout(resolve,60));
     }
-    if(!phaseResult.phaseA.indices.length) throw Error("No material A solid is available to export.");
-    const data=format==="stl"?Grain3D.exportPhaseSTL(phaseResult.phaseA):Grain3D.export3MF(model,{...plan,mesh:phaseResult.phaseA});
+    const exact=await getExportGeometry();
+    const data=format==="stl"?Grain3D.exportPhaseSTL(exact.phaseA):Grain3D.export3MF(model,{...plan,mesh:exact.phaseA});
     save("grain-strands."+format,data,data.type);
   }catch(error){
     $("exportError").textContent=error.message;
@@ -1486,7 +1490,27 @@ document.addEventListener("click",event=>{
   const path=event.composedPath();
   if(selectedCellId!==null&&!["unit","cellTools","patterns","interactive","canvas","grainColors","angleDialog"].some(id=>path.includes($(id)))) selectCell(null);
 });
-let phaseWorker, phaseTimer, sentPlan, requestedPlan, requestKey, volumeId=0, phaseResult, phasePreview;
+let phaseWorker,phaseTimer,sentPlan,requestedPlan,requestKey,volumeId=0,phaseResult,phasePreview;
+let exportResult,exportPending,exportSequence=0;
+function cancelSolidExport(){
+  exportResult=null;
+  if(exportPending){clearTimeout(exportPending.timer);exportPending.reject(Error("The design changed. Export the updated geometry again."));exportPending=null;}
+}
+async function getExportGeometry(){
+  if(!phaseResult?.ready)throw Error("Wait for the current geometry calculation before exporting.");
+  if(phaseResult.manufacturing?.valid===false)throw Error(phaseResult.manufacturing.reason??"Adjust the manufacturing constraints before exporting.");
+  if(exportResult?.id===volumeId)return exportResult;
+  if(exportPending?.id===volumeId)return exportPending.promise;
+  const exportId=++exportSequence,id=volumeId;
+  const promise=new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{if(exportPending?.exportId===exportId)exportPending=null;reject(Error("Export took too long. Reduce sample size or increase spacing."));},120000);
+    exportPending={resolve,reject,timer,exportId,id};
+  });
+  exportPending.promise=promise;
+  $("phaseStatus").textContent="Merging the closed print solids for export…";
+  phaseWorker.postMessage({type:"export",id,exportId});
+  return promise;
+}
 
 function restoreMaterials(design){
   $("rodSpacing").value=design.dimensions.rodSpacing??"";
@@ -1504,18 +1528,24 @@ function showVolume(result){
     ? "Connected components A: "+components?.[0]
     : "Boolean complement B "+(100*b/envelope).toFixed(1)+"% · Remaining void "+(100*Math.max(0,envelope-a-b)/envelope).toFixed(1)+
       "% · Connected components A / B: "+components.join(" / "));
-  for(const material of ["A","B"]) $("exportPhase"+material).disabled=!result["phase"+material]?.indices.length;
+  if(result.manufacturing){
+    const m=result.manufacturing;
+    $("phaseStatus").textContent+=(m.reason?" · "+m.reason:"")+" · Minimum road/channel "+round(m.minimumWidth)+" mm"+
+      (m.filledPieces||m.removedPieces?" · Reassigned "+(m.filledPieces+m.removedPieces)+" unprintable pockets":"");
+  }
+  for(const material of ["A","B"]) $("exportPhase"+material).disabled=result.manufacturing?.valid===false||!result["phase"+material]?.indices.length;
 }
 
 function invalidateVolume(error){
   ++volumeId;
   clearTimeout(phaseTimer);
+  cancelSolidExport();
   requestedPlan=requestKey=phaseResult=phasePreview=null;
   showVolume({error});
 }
 
 function refreshPhasePreview(){
-  phasePreview=phaseResult?.phaseA
+  phasePreview=phaseResult?.phaseA&&$("enablePhase").checked
     ?{...requestedPlan,phases:{...phaseResult,color:$("phaseColor").value,display:$("enablePhase").checked?$("phaseDisplay").value:"a"}}:null;
 }
 
@@ -1536,10 +1566,11 @@ function updateVolume(){
   clearTimeout(phaseTimer);
   // A Boolean build is synchronous inside its worker. Cancel obsolete work
   // rather than queueing every intermediate slider/input state behind it.
-  if(phaseWorker&&(plan!==sentPlan||!phaseResult)){
+  if(phaseWorker&&(plan!==sentPlan||!phaseResult||exportPending)){
     phaseWorker.terminate();
     phaseWorker=sentPlan=null;
   }
+  cancelSolidExport();
   requestKey=key;
   requestedPlan=plan;
   phasePreview=phaseResult=null;
@@ -1553,14 +1584,24 @@ function updateVolume(){
       if(!phaseWorker){
         phaseWorker=Grain3D.createPhaseWorker();
         phaseWorker.onmessage=({data})=>{
+          if(data.type==="export"){
+            if(exportPending?.exportId===data.exportId){
+              const pending=exportPending;exportPending=null;clearTimeout(pending.timer);
+              if(data.error)pending.reject(Error(data.error));else{exportResult=data;pending.resolve(data);showVolume(phaseResult);}
+            }
+            return;
+          }
           if(data.error) sentPlan=null;
           if(data.id!==volumeId) return;
+          if(data.progress){$("fillRate").textContent=data.progress;$("phaseStatus").textContent=data.progress;return;}
           phaseResult=data;
           showVolume(data);
           refreshPhasePreview();
           if(mode==="three") render();
         };
         phaseWorker.onerror=()=>{
+          cancelSolidExport();
+          phaseResult={id:volumeId,error:"The geometry engine could not start."};
           phaseWorker.terminate();
           phaseWorker=sentPlan=null;
           showVolume({error:"The geometry engine could not start."});
@@ -1568,11 +1609,11 @@ function updateVolume(){
       }
       const {width,height}=model;
       phaseWorker.postMessage({id,range,geometry:plan===sentPlan?null:{width,height,plan:{...plan,layers:plan.layers.map(({tracks,regions,boundaries})=>({regions,boundaries,
-        tracks:tracks.map(({startFace,endFace,width,region})=>({startFace,endFace,width,region}))
+        tracks:tracks.map(({startFace,endFace,solidStartFace,solidEndFace,width,region,connector})=>({startFace,endFace,solidStartFace,solidEndFace,width,region,connector}))
       }))}}});
       sentPlan=plan;
     } catch (failure) { showVolume({error:failure.message}); }
-  },200);
+  },450);
 }
 
 function setupMaterials(){
@@ -1616,25 +1657,36 @@ function setupMaterials(){
       showDiscardDialog(true);
     }else openProject(project);
   }
+  function normalizeSpacing(){
+    const input=$("rodSpacing"),width=$("strandWidth").valueAsNumber;
+    const minimum=width*($("enablePhase").checked?2:1);
+    if(input.value&&Number.isFinite(input.valueAsNumber)&&input.valueAsNumber<minimum)input.value=round(minimum);
+  }
+  $("strandWidth").addEventListener("change",()=>{normalizeSpacing();render()});
+  $("rodSpacing").addEventListener("change",()=>{normalizeSpacing();render()});
   $("rodSpacing").addEventListener("input",()=>{
     if(printFrame===null) printFrame=requestAnimationFrame(()=>{printFrame=null;render()});
   });
   for(const id of ["enablePhase","phaseFirst","phaseLast"]){
     $(id).addEventListener("input",()=>{
-      if($("enablePhase").checked) $("renderStyle").value="print";
+      if(id==="enablePhase")normalizeSpacing();
       render();
     });
   }
   for(const id of ["phaseColor","phaseDisplay"]){
     $(id).addEventListener("input",()=>{refreshPhasePreview();render()});
   }
-  for(const material of ["A","B"]) $("exportPhase"+material).onclick=()=>{
+  for(const material of ["A","B"]) $("exportPhase"+material).onclick=async()=>{
     if(updateFrame!==null) update();
     if(printFrame!==null) updateVolume();
-    const part=phaseResult?.["phase"+material];
-    if(!part?.indices.length) return;
-    const blob=Grain3D.exportPhaseSTL(part);
-    save("material-"+material.toLowerCase()+".stl",blob,blob.type);
+    try{
+      const exact=await getExportGeometry();
+      const part=exact["phase"+material];
+      if(!part?.indices.length)return;
+      const blob=Grain3D.exportPhaseSTL(part);
+      save("material-"+material.toLowerCase()+".stl",blob,blob.type);
+    }catch(error){$("phaseStatus").textContent=error.message;}
+
   };
   window.addEventListener("pagehide",event=>{
     if(!event.persisted) phaseWorker?.terminate();

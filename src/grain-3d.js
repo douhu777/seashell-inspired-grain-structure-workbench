@@ -13,6 +13,7 @@ import { addPrintLayers, printShadowMaterial } from "./print-mesh.mjs";
 export { planDeposits as planPrint } from "./gcode.mjs";
 export { stackOffset, lineIndex, weaveFamily, lineDirections } from "./programming.mjs";
 export { createPhaseWorker } from "./phase-client.mjs";
+export { hexCell, clipToRectangle } from "./hex-lattice.mjs";
 export { structureExamples } from "./structure-examples.mjs";
 export { exportSTL, export3MF, exportPhaseSTL } from "./model-export.mjs";
 export { exportGcode } from "./gcode.mjs";
@@ -380,7 +381,11 @@ export function createPreview(host, palette, onStatus, onCellPicked) {
           }
           geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
           geometry.setIndex(Array.from(part.indices));
-          geometry.computeVertexNormals();
+          if(part.normals){
+            const normals=new Float32Array(part.normals.length);
+            for(let i=0;i<normals.length;i+=3){normals[i]=part.normals[i];normals[i+1]=part.normals[i+2];normals[i+2]=-part.normals[i+1];}
+            geometry.setAttribute("normal",new Float32BufferAttribute(normals,3));
+          }else geometry.computeVertexNormals();
           if (isA && latest.grids.some(cells => cells.some(cell => cell.color))) {
             const colors = new Float32Array(vertices.length), tint = new Color();
             const bins = latest.grids.map(cells => {

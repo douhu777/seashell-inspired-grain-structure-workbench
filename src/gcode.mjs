@@ -328,8 +328,9 @@ function planLayer(cells,width,merge,limit,centerSpacing,connectBoundaries) {
 
 export function planDeposits(model, width, centerSpacing) {
   if (model.solidGeometry) {
-    const base = planDeposits({ ...model, solidGeometry: false, includeRegions: true }, width, centerSpacing);
-    return base && planSolid(model, width, centerSpacing, base);
+    const effective=model.dualMaterial?Math.max(centerSpacing??2*width,2*width):centerSpacing;
+    const base = model.merge?planDeposits({ ...model, solidGeometry: false, includeRegions: true }, width, effective):null;
+    return planSolid(model,width,effective,base);
   }
   const height = width / 2;
   const layers = [];

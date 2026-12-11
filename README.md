@@ -30,65 +30,72 @@ Sample dimensions are shared across all three modes. When you switch modes with 
 
 Select a grain and choose **Delete** to remove it from the model and exports. Point and Line Programming remove the grain on the selected layer. Face Programming removes the corresponding position from every layer. **Undo delete** restores the most recent removal in the current mode.
 
-## Solid geometry and printing
+## Geometry, display, and manufacturing
 
-The viewer and geometry exports use the same Manifold Boolean solid. The nominal
-bead retains the upstream printing profile: a stadium cross-section with a layer
-height equal to half the strand width. This is a tessellated solid model, not an
-nTop implicit-field implementation; the intersection and difference operations
-have the same solid-set meaning.
+**[Open the live workbench](https://douhu777.github.io/seashell-inspired-grain-structure-workbench/)**
 
-- Each oriented rod is extended through its grain, then intersected with the
-  grain prism and the sample box. Oblique cuts therefore follow the actual wall;
-  circular profiles produce elliptical sections, rather than recessed round caps.
-- **Connect grain boundaries** is enabled by default. It adds full-height bonded
-  bands, half a nominal strand width inside each shared edge (one full width in
-  total). The outside sample boundary uses a full-width band. This intentionally
-  changes A's volume, which is recomputed from the final union. Disable the switch
-  only when an intentionally disconnected layout is wanted. Deleted grains remain
-  absent from A; deleting a separating strip can still disconnect the specimen.
-- **Merge matching grains** keeps the upstream shared-lane planning for equal-angle
-  grains. The resulting rods are clipped to their combined region.
-- Closed geometry calculation runs in a worker, with up to 12,000 rods. Larger
-  designs retain the solid-grain layout preview and show a geometry-limit message.
-  Reduce dimensions or increase spacing for printable solid export.
-- **Printed layer** displays the Boolean solid cut to that layer. Grain display
-  colors and the material B color remain editable. While solids are calculating,
-  the underlying grains are displayed. Export waits for the current result and
-  refuses a stale result after a design change.
+Hexagonal vertices are constructed on an integer lattice. Neighboring cells share
+the same edge coordinates, and the undeleted cell envelopes tile the sample plane
+without gaps or overlap in α, β, and γ stacking. **Cell coverage** reports this area;
+**Overall fill** separately reports A's material volume.
 
-## Complementary material B
+- Both strand diameter and rod center spacing use **0.1 mm** numeric-control steps.
+  Changing geometry, materials, or connectivity keeps the selected display mode.
+- Rods retain the original rounded stadium profile and physical layer spacing.
+  Their ends are clipped against the actual cell/sample planes. Curved sides have
+  smooth normals; the clipping faces retain flat normals.
+- The live A preview clips convex bead faces directly, so parameter changes draw
+  before the background Boolean analysis completes. It preserves individual layers.
+  B is calculated and shaded by layer. Full-stack union is deferred until export,
+  with a cached result for subsequent A/B or STL/3MF downloads.
+- **Connect grain boundaries** adds local full-width links inside a grain and a
+  spanning forest of links between neighboring grains. It does not add closed
+  perimeter bands around every grain. Stroke segments shorter than one nominal
+  width are omitted.
+- **Merge matching grains** retains the upstream shared-lane planning in the
+  single-material layout. In a two-material layout, the required B channels take
+  priority over matching-grain merges.
+- Closed geometry supports up to 12,000 roads. Larger designs show the underlying
+  grain layout and a geometry-limit message. Reduce size or increase spacing.
 
-Enable **Generate complementary material B**. The engine constructs
-`B = selected sample slab \ A`, rather than trying to place short B roads between
-A rods. The first/last layer controls select that slab, with Layer 1 at the top,
-as in the original workbench. For the full stack, A and B share exactly the same
-interface and cover the sample: `volume(A) + volume(B) = volume(sample)` within
-floating-point tolerance, with zero volumetric overlap. For a partial range, the
-unselected void intentionally remains empty.
+## Two-material constraints
 
-Inspect A, B, or both and download **Material A STL** / **Material B STL**. Both
-files have the same millimeter coordinates and origin. Import them together as
-parts of one object and assign the two printer materials in your slicer.
-A Boolean complement can contain several disconnected regions when A partitions
-the sample. The component counts report actual positive-volume components;
-negatively oriented closed cavity surfaces are not counted as separate parts.
-The engine does not add B bridges through A or claim every B feature meets a
-printer's minimum feature size.
+Enable **Generate complementary material B**. Both phases use the selected
+strand diameter as their nominal minimum printable road/channel width.
+The A center pitch is at least twice that diameter. Each grain reserves half a
+diameter on its sides for B, and the sample reserves a connected outer B frame.
+Selected full-width A links cross that channel network to connect the A grains.
+
+The engine constructs `B = selected sample slab minus A`. Disconnected A specks
+below 0.3 × diameter² × layer height are reassigned to B. Enclosed disconnected
+B pockets are reassigned to A, and the resulting volumes and reassignment count
+are reported. Default single/two/three-layer examples produce one A body and one B
+body without pocket reassignment. This replaces the previous fragmented complement.
+
+Every layer's connectivity and the contact between adjacent layers are checked.
+The final export additionally verifies the unioned A/B bodies. A design with
+disconnected material or no printable B volume cannot export; adjust cell size,
+spacing, stacking, or enable the grain links. Deliberate grain deletion can make
+a design fail these checks. Nominal geometric checks do not replace the actual
+printer's slicer resolution, nozzle calibration, or material bonding behavior.
+
+For a full B layer range, A and B partition the sample with zero volumetric
+overlap and `volume(A) + volume(B) = volume(sample)` within numerical tolerance.
+For a partial range, the unselected void remains empty. Layer 1 is at the top.
 
 ## Export formats
 
 | Format | Contents |
 | --- | --- |
-| **STL / 3MF** | The closed, clipped, unioned A solid, including enabled boundary bands. 3MF specifies millimeters. |
-| **Material A/B STL** | Separate Boolean phase solids with a shared origin. |
-| **G-code (rod paths only)** | The original single-extruder rod planner, with an explicit file-header notice. It does not contain the new bands or B. Slice the solid STL/3MF to manufacture the repaired geometry. |
-| **Project (.json)** | Editable dimensions, layer settings, and mode edits; existing projects remain loadable. |
-| **CSV / SVG** | Grain metadata and projected layout. |
+| **STL / 3MF** | The closed, clipped, unioned A body with local print connections; 3MF specifies millimeters. |
+| **Material A/B STL** | Closed Boolean phase bodies with the same millimeter coordinates and origin. Import together as parts of one object and assign materials in the slicer. |
+| **G-code (rod paths only)** | The original single-extruder rod planner. It does not contain the manufacturing links, B channels, or B material. Slice the solid STL/3MF for these geometries. |
+| **Project (.json)** | Editable geometry and mode settings; existing projects remain loadable. |
+| **CSV / SVG** | Grain metadata and projected cell layout. |
 
-The G-code planner retains the original temperature, filament, build-volume,
-travel, and retraction checks. A printable two-material toolpath must come from
-a slicer configured for the actual printer and both materials.
+Export waits for the current analysis, unions the layers on demand, and cancels
+obsolete work after a design change. The G-code planner retains the original
+temperature, filament, build-volume, travel, and retraction checks.
 
 ## Run locally or develop
 
@@ -112,7 +119,7 @@ When editing the 3D or export modules, rebuild `grain-3d.bundle.js` before publi
 ### Validation
 
 `npm test` includes an analytic 45-degree cylinder cut, closed oriented mesh-edge
-checks, one/two-layer connectivity, non-overlap and volume conservation, partial
+checks, gap-free cell coverage, flat cap normals, 0.1 mm steppers, display-mode\npersistence, responsive editing, one/two-layer connectivity, volume conservation, partial
 B slabs, STL/3MF serialization, live-browser aligned phase downloads, and the
 upstream interaction/planning regressions. The locked dependencies are installed
 with `npm ci`; rebuild the bundled worker and UI with `npm run build`.

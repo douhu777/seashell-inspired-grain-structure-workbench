@@ -76,7 +76,7 @@ async function openWorkbench(t, options = {}) {
 async function ready(page) {
   await page.locator('#interactive[data-status="ready"] canvas').waitFor({ timeout: 5000 });
   await page.waitForFunction(() => window.gpu.draws > 0, null, { timeout: 5000 });
-  await page.waitForFunction(() => phaseResult?.phaseA, null, { timeout: 60000 });
+  await page.waitForFunction(() => phaseResult?.ready, null, { timeout: 60000 });
 }
 
 async function nextDraw(page, action) {
@@ -86,7 +86,7 @@ async function nextDraw(page, action) {
 }
 
 async function snapshot(page) {
-  await page.waitForFunction(() => phaseResult?.phaseA || phaseResult?.error || !document.querySelector("#error").hidden || !document.querySelector("#printError").hidden || document.querySelector("#renderStyle").value==="solid",null,{timeout:60000});
+  await page.waitForFunction(() => phaseResult?.ready || phaseResult?.error || !document.querySelector("#error").hidden || !document.querySelector("#printError").hidden || document.querySelector("#renderStyle").value==="solid",null,{timeout:60000});
   // GPU draw calls can be observed before Chromium presents the frame.
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const { x, y, width, height } = await page.locator("#interactive canvas").boundingBox();
@@ -537,7 +537,8 @@ test("merge reports no matching edges, then joins roads when an adjacent pair is
   assert.equal(await downloadGcode(page),separate);
   await page.locator("#renderStyle").selectOption("solid");
   await merge.click();
-  assert.equal(await page.locator("#renderStyle").inputValue(),"layer");
+  assert.equal(await page.locator("#renderStyle").inputValue(),"solid");
+  await page.locator("#renderStyle").selectOption("layer");
   assert.equal(await boundary.getAttribute("aria-pressed"),"false");
   const note=page.locator("#mergeNote");
   assert.match(await note.textContent({timeout:4000}),/No adjacent grains with matching angles/);
@@ -986,6 +987,9 @@ test("a large accepted structure draws and the existing cell limit preserves it 
   await ready(page);
   const initial = await snapshot(page);
   await nextDraw(page, () => page.evaluate(() => {
+    // This stresses cell tessellation; 0.5 mm cells cannot contain the
+    // default 0.6 mm minimum-length manufacturing roads.
+    document.getElementById("renderStyle").value = "solid";
     for (const [id, value] of [["width", 100], ["height", 80], ["edge", 0.5]]) {
       const input = document.getElementById(id);
       input.value = value;
@@ -1047,7 +1051,7 @@ test("rod pitch, bioinspired presets and complementary material STL share the li
   await page.waitForFunction(() => document.querySelector("#fillRate").textContent.startsWith("Overall fill"));
   const initial = await fill.textContent();
   const pitch = page.locator("#rodSpacing");
-  await pitch.fill("0.4");
+  await pitch.fill("5"); // Above the maximum; low values are now clamped to the manufacturing minimum.
   await page.waitForFunction(() => document.querySelector("#fillRate").textContent.includes("unavailable"));
   await pitch.fill("1.2");
   await page.waitForFunction(old => {

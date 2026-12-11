@@ -1,75 +1,73 @@
 import initialize from "manifold-3d/manifold.js";
 import wasmBinary from "manifold-3d/manifold.wasm";
-import { buildSolid, complementaryPhase } from "./solid-geometry.mjs";
-
-const runtime = initialize({ wasmBinary, locateFile: name => name }).then(module => {
-  module.setup();
-  return module;
-});
-let solid, specimen;
-
-function topology(shape) {
-  const parts = shape.decompose();
-  // decompose() also returns negatively oriented shells of enclosed voids.
-  const count = parts.filter(part => part.volume() > 1e-10).length;
-  for (const part of parts) part.delete();
-  return count;
+import {buildLayers} from "./solid-geometry.mjs";
+import {manufacturingPartition,componentCount} from "./manufacturing.mjs";
+import {solidMesh,shadedMesh,combineLayerMeshes} from "./solid-mesh.mjs";
+const runtime=initialize({wasmBinary,locateFile:name=>name}).then(module=>{module.setup();return module;});
+let specimen,baseLayers=[],aLayers=[],bLayers=[],exact;
+const dispose=parts=>parts.forEach(p=>p?.delete());
+function touches(one,two,height){
+  const top=one.slice(height*(1-1e-5)),bottom=two.slice(height*1e-5),overlap=top.intersect(bottom);
+  try{return overlap.area()>1e-9;}finally{top.delete();bottom.delete();overlap.delete();}
 }
-
-function mesh(shape) {
-  if (shape.status() !== "NoError") throw Error("The geometry could not be resolved into a closed solid.");
-  const { vertProperties, triVerts } = shape.getMesh();
-  return { vertices: new Float32Array(vertProperties), indices: new Uint32Array(triVerts) };
-}
-
-function layerMeshes(runtime, shape, specimen) {
-  const { width, height, plan } = specimen;
-  return plan.layers.map((_, index) => {
-    const cube = runtime.Manifold.cube([width, height, plan.pitch]);
-    const slab = cube.translate([0, 0, (plan.layers.length - index - 1) * plan.pitch]);
-    cube.delete();
-    const part = shape.intersect(slab);
-    try { return mesh(part); } finally { part.delete(); slab.delete(); }
-  });
-}
-
-self.onmessage = async ({ data }) => {
-  const { id, geometry, range } = data;
-  const temporaries = [];
-  const own = shape => (temporaries.push(shape), shape);
-  try {
-    await runtime;
-    if (geometry) {
-      solid?.delete();
-      solid = null;
-      const { width, height, plan } = geometry;
-      const count = plan.layers.reduce((sum, layer) => sum + layer.tracks.length, 0);
-      if (count > 12000) throw Error("Volume analysis supports up to 12,000 print roads. Reduce the specimen size or increase rod spacing.");
-      const material = buildSolid(await runtime, geometry);
-      solid = material;
-      specimen = { width, height, thickness: plan.height, layers: plan.layers.length, plan };
+self.onmessage=async({data})=>{
+  const {id,geometry,range}=data;
+  const locals=[];
+  try{
+    const engine=await runtime;
+    if(data.type==="export"){
+      if(!aLayers.length)throw Error("Generate valid manufacturing geometry first.");
+      if(!exact){
+        const a=engine.Manifold.union(aLayers),b=bLayers.some(Boolean)?engine.Manifold.union(bLayers.filter(Boolean)):null;
+        try{
+          if(componentCount(a)!==1||(b&&componentCount(b)!==1))throw Error("The final bodies are disconnected. Adjust cell size, spacing, or grain connections.");
+          exact={phaseA:solidMesh(a),...(b?{phaseB:solidMesh(b)}:{})};
+        }finally{a.delete();b?.delete();}
+      }
+      self.postMessage({id,type:"export",exportId:data.exportId,...exact});return;
     }
-    if (!solid) throw Error("Generate a valid print layout first.");
-    const { width, height, thickness, layers } = specimen;
-    const envelope = width * height * thickness * layers;
-    const a = Math.max(0, solid.volume());
-    const result = { id, envelope, a };
-    if (range) {
-      const b = own(complementaryPhase(await runtime, solid, specimen, range));
-      result.b = Math.max(0, b.volume());
-      result.components = [topology(solid), topology(b)];
-      result.phaseA = mesh(solid);
-      result.phaseB = mesh(b);
-      result.layerB = layerMeshes(await runtime, b, specimen);
+    if(geometry){
+      dispose(baseLayers);baseLayers=[];
+      self.postMessage({id,progress:"Building printable layers…"});
+      for(const layer of buildLayers(engine,geometry)){
+        baseLayers.push(layer);
+        self.postMessage({id,progress:"Built layer "+baseLayers.length+" / "+geometry.plan.layers.length});
+      }
+      specimen=geometry;
     }
-    result.phaseA ??= mesh(solid);
-    result.layerA = layerMeshes(await runtime, solid, specimen);
-    result.components ??= [topology(solid)];
+    if(!specimen)throw Error("Generate a valid layout first.");
+    dispose(aLayers);dispose(bLayers);aLayers=[];bLayers=[];exact=null;
+    const {width,height,plan}=specimen,layerA=[],layerB=[],reports=[];
+    let a=0,b=0,connectedA=true,connectedB=true,previousA,previousB;
+    for(let i=0;i<baseLayers.length;i++){
+      self.postMessage({id,progress:"Checking minimum features and connectivity: layer "+(i+1)+" / "+baseLayers.length});
+      const selected=range&&i+1>=range[0]&&i+1<=range[1];
+      const local={width,height,plan:{...plan,layers:[plan.layers[i]],stackHeight:plan.height}};
+      const part=manufacturingPartition(engine,baseLayers[i],local,selected?[1,1]:null);
+      locals.push(part.a,part.b);
+      reports.push(part.report);
+      if(previousA&&!touches(part.a,previousA,plan.height))connectedA=false;
+      if(previousB&&part.b&&!touches(part.b,previousB,plan.height))connectedB=false;
+      previousA=part.a;previousB=part.b;
+      a+=part.a.volume();b+=part.b?.volume()??0;
+      const z=(baseLayers.length-i-1)*plan.pitch;
+      const worldA=part.a.translate([0,0,z]);aLayers.push(worldA);if(range)layerA.push(shadedMesh(worldA));
+      const worldB=part.b?.translate([0,0,z]);bLayers.push(worldB??null);
+      if(range)layerB.push(worldB?shadedMesh(worldB):{vertices:new Float32Array(),normals:new Float32Array(),indices:new Uint32Array()});
+      // Keep local bodies for the next layer-contact check until the loop ends.
+    }
+    const counts=[connectedA?Math.max(...reports.map(r=>r.counts[0])):2];
+    if(range)counts.push(connectedB?Math.max(...reports.map(r=>r.counts[1]??0)):2);
+    const valid=connectedA&&connectedB&&reports.every(r=>r.valid);
+    const manufacturing={valid,counts,minimumWidth:plan.minFeature??plan.width,
+      reason:reports.find(r=>!r.valid)?.reason??(!connectedA?"A layers do not have a printable bond. Change the stacking or rod spacing.":!connectedB?"B layers do not connect. Change the layer range.":null)};
+    for(const key of ["removedA","filledB","removedPieces","filledPieces"])manufacturing[key]=reports.reduce((sum,r)=>sum+r[key],0);
+    // Local partition bodies are independent references, not the cached base bodies.
+    // Contact tests need only one previous pair; all temporary locals are deleted below.
+    const result={id,envelope:width*height*plan.pitch*baseLayers.length,a,components:counts,manufacturing,
+      ready:true,preview:true};
+    if(range)Object.assign(result,{b,phaseA:combineLayerMeshes(layerA),layerA,phaseB:combineLayerMeshes(layerB),layerB});
     self.postMessage(result);
-  } catch (error) {
-    self.postMessage({ id, error: error.message });
-  } finally {
-    for (const shape of temporaries.reverse()) shape.delete();
-  }
+  }catch(error){self.postMessage({id,error:error.message,...(data.type==="export"?{type:"export",exportId:data.exportId}:{})});}
+  finally{dispose(locals);}
 };
-
