@@ -1,6 +1,19 @@
+import {cleanMesh} from './mesh-cleanup.mjs';
+
 export function solidMesh(shape) {
   if(shape.status()!=="NoError")throw Error("The geometry is not a closed solid.");
+  // Binary STL uses float32 coordinates. Remove edges below that precision
+  // before serialization, rather than letting distinct Boolean vertices
+  // collapse into degenerate/non-manifold facets in the written file.
+  const box=shape.boundingBox();
+  const precision=Math.max(1e-5,Math.max(...box.min.map(Math.abs),...box.max.map(Math.abs))*1e-6);
   const {vertProperties,triVerts}=shape.getMesh();
+  for(const factor of [1,.25])try{
+    return cleanMesh({vertices:vertProperties,indices:triVerts},precision*factor);
+  }catch{}
+  // Exact tangencies can be separate manifold vertex fans at the same point.
+  // If positional welding would destroy that topology, retain the kernel's
+  // original indexed mesh instead of deleting valid surfaces or changing rods.
   return {vertices:new Float32Array(vertProperties),indices:new Uint32Array(triVerts)};
 }
 
