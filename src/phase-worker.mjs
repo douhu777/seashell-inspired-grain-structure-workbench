@@ -51,7 +51,7 @@ self.onmessage=async({data})=>{
       previousA=part.a;previousB=part.b;
       a+=part.a.volume();b+=part.b?.volume()??0;
       const z=(baseLayers.length-i-1)*plan.pitch;
-      const worldA=part.a.translate([0,0,z]);aLayers.push(worldA);if(range)layerA.push(shadedMesh(worldA));
+      const worldA=part.a.translate([0,0,z]);aLayers.push(worldA);layerA.push(shadedMesh(worldA));
       const worldB=part.b?.translate([0,0,z]);bLayers.push(worldB??null);
       if(range)layerB.push(worldB?shadedMesh(worldB):{vertices:new Float32Array(),normals:new Float32Array(),indices:new Uint32Array()});
       // Keep local bodies for the next layer-contact check until the loop ends.
@@ -65,8 +65,8 @@ self.onmessage=async({data})=>{
     // Local partition bodies are independent references, not the cached base bodies.
     // Contact tests need only one previous pair; all temporary locals are deleted below.
     const result={id,envelope:width*height*plan.pitch*baseLayers.length,a,components:counts,manufacturing,
-      ready:true,preview:true};
-    if(range)Object.assign(result,{b,phaseA:combineLayerMeshes(layerA),layerA,phaseB:combineLayerMeshes(layerB),layerB});
+      ready:true,preview:true,phaseA:combineLayerMeshes(layerA),layerA};
+    if(range)Object.assign(result,{b,phaseB:combineLayerMeshes(layerB),layerB});
     self.postMessage(result);
   }catch(error){self.postMessage({id,error:error.message,...(data.type==="export"?{type:"export",exportId:data.exportId}:{})});}
   finally{dispose(locals);}

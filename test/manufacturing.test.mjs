@@ -9,6 +9,7 @@ import {manufacturingPartition,componentCount} from "../src/manufacturing.mjs";
 import {shadedMesh} from "../src/solid-mesh.mjs";
 import {clippedLayerMesh} from "../src/clipped-preview.mjs";
 import {printProfile,profileFraction} from "../src/print-mesh.mjs";
+import {solidMesh} from '../src/solid-mesh.mjs';
 let engine;
 before(async()=>{engine=await initialize();engine.setup();});
 function grid(width,height,edge,letter="α"){
@@ -86,4 +87,23 @@ test("isolated unprintable specks are reassigned without losing partition volume
     assert.deepEqual(part.report.counts,[1,1]);
     assert.ok(Math.abs(part.a.volume()+part.b.volume()-4.8)<1e-6);
   }finally{[big,small,shifted,source,part.a,part.b].forEach(p=>p.delete());}
+});
+test('connected single-material links and their clipped preview stay inside every sample boundary',()=>{
+ const model={width:9,height:6,edge:1.5,connectBoundaries:true,grids:[grid(9,6,1.5)]};
+ const plan=planSolid(model,.6,.6),geometry={...model,plan};
+ const source=buildSolid(engine,geometry),part=manufacturingPartition(engine,source,geometry,null);
+ try{
+  assert.equal(part.report.valid,true);
+  const mesh=solidMesh(part.a);
+  for(let i=0;i<mesh.vertices.length;i+=3){
+   assert.ok(mesh.vertices[i]>=-1e-5&&mesh.vertices[i]<=9+1e-5);
+   assert.ok(mesh.vertices[i+1]>=-1e-5&&mesh.vertices[i+1]<=6+1e-5);
+   assert.ok(mesh.vertices[i+2]>=-1e-5&&mesh.vertices[i+2]<=.3+1e-5);
+  }
+  const raw=clippedLayerMesh(plan.layers[0],plan,model,printProfile(.6,.3,1),profileFraction,0,1,()=>[1,.5,0]);
+  for(let i=0;i<raw.positions.length;i+=3){
+   assert.ok(Math.abs(raw.positions[i])<=4.5+1e-5);
+   assert.ok(Math.abs(raw.positions[i+2])<=3+1e-5);
+  }
+ }finally{part.a.delete();source.delete();}
 });

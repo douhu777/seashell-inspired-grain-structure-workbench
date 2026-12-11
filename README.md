@@ -17,10 +17,10 @@ Design layered hexagonal grain structures inspired by seashell microstructures. 
 | Mode | What you edit |
 | --- | --- |
 | **Point Programming** | **In-layer Layout** lists the three positions for each numbered layer. **Repeated units** tiles that layer's unit vertically and along both diagonals. **Custom** provides individual grain edits. |
-| **Line Programming** | In **Geometry**, choose one or two distinct directions from 0°, 60°, 90°, and 120°. Each family supports a cycle of line angles or individual line edits. The selected direction is highlighted through the central grain. |
-| **Face Programming** | Each grain on a layer shares one angle, and every active layer uses a different orientation. Layer stacking controls physical offsets independently. |
+| **Line Programming** | In **Geometry**, choose one or two distinct directions from 0°, 60°, 90°, and 120°. Each family supports a cycle of line angles or individual line edits. Enable Selection guides to inspect the selected direction. |
+| **Face Programming** | Each grain on an XY layer shares one angle; repeated layer angles are allowed. Layer stacking controls physical offsets along Z independently. |
 
-Select a position in the diagram or click the specimen to highlight its grain. Use an angle control or the hexagonal color swatches above the model. The full color picker and the six presets affect the selected grain's display color. Click outside the selection or press Esc to clear the highlight.
+Select a position in the diagram or click the specimen to edit its grain. Selection guides are optional and off by default, including in Line Programming, so figures have no forced colored cell or column. The color scope supports one cell, a straight lattice line (0°/60°/90°/120°), the current XY layer, matching orientations on that layer or throughout the specimen, and the whole specimen. Clear colors clears that scope. Coloring reuses the solved geometry rather than rebuilding its Boolean bodies.
 
 With two line directions, the center grain is the coordinate origin. Each grain uses the angle of the intersecting line from strand 1 if the sum of the two oblique coordinates is odd, or from strand 2 if it is even. The perpendicular pair uses staggered half-step positions where needed, with an integral coordinate sum.
 
@@ -44,19 +44,31 @@ without gaps or overlap in α, β, and γ stacking. **Cell coverage** reports th
 - Rods retain the original rounded stadium profile and physical layer spacing.
   Their ends are clipped against the actual cell/sample planes. Curved sides have
   smooth normals; the clipping faces retain flat normals.
+- Single-material roads have no artificial grain-boundary inset. Outer road
+  envelopes fit both transverse boundaries and distribute remaining width
+  evenly between roads. The spacing field is nominal: fitted pitch can be
+  slightly larger. This also applies to merged grain regions.
 - The live A preview clips convex bead faces directly, so parameter changes draw
   before the background Boolean analysis completes. It preserves individual layers.
-  B is calculated and shaded by layer. Full-stack union is deferred until export,
+  After analysis, A and B use unioned layer meshes, removing overlapping connector
+  faces from the final preview. Full-stack union is deferred until export,
   with a cached result for subsequent A/B or STL/3MF downloads.
 - **Connect grain boundaries** adds local full-width links inside a grain and a
   spanning forest of links between neighboring grains. It does not add closed
   perimeter bands around every grain. Stroke segments shorter than one nominal
   width are omitted.
-- **Merge matching grains** retains the upstream shared-lane planning in the
-  single-material layout. In a two-material layout, the required B channels take
+- **Merge matching grains** fits continuous roads across matching single-material
+  grain regions. In a two-material layout, the required B channels take
   priority over matching-grain merges.
 - Closed geometry supports up to 12,000 roads. Larger designs show the underlying
   grain layout and a geometry-limit message. Reduce size or increase spacing.
+
+The rotating coordinate indicator uses physical X/Y in the printing plane and Z
+through the layer stack. XY/XZ/YZ buttons provide orthogonal views. Solid grain
+layers touch; orientation-dependent surface shading replaces display separation.
+Nacre and plant-fibre examples use full XY layers stacked along Z, including
+repeated angles (parallel layers and 0°/90° cross-ply). All examples retain regular
+hexagonal unit envelopes; nacre is explicitly a hexagonal platelet analogue.
 
 ## Two-material constraints
 
@@ -119,7 +131,9 @@ When editing the 3D or export modules, rebuild `grain-3d.bundle.js` before publi
 ### Validation
 
 `npm test` includes an analytic 45-degree cylinder cut, closed oriented mesh-edge
-checks, gap-free cell coverage, flat cap normals, 0.1 mm steppers, display-mode\npersistence, responsive editing, one/two-layer connectivity, volume conservation, partial
+checks, gap-free cell coverage, flat cap normals, balanced boundary fitting,
+batch coloring, physical coordinate views, repeated-angle examples, 0.1 mm steppers,
+display-mode persistence, responsive editing, one/two-layer connectivity, volume conservation, partial
 B slabs, STL/3MF serialization, live-browser aligned phase downloads, and the
 upstream interaction/planning regressions. The locked dependencies are installed
 with `npm ci`; rebuild the bundled worker and UI with `npm run build`.

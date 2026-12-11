@@ -1,5 +1,6 @@
-import { placeStrands, insetGrain, lineSpan } from "./print-paths.mjs";
+import { insetGrain, lineSpan } from "./print-paths.mjs";
 import { clipToRectangle } from "./hex-lattice.mjs";
+import {balancedRoads,convexEnvelope} from './balanced-roads.mjs';
 
 const key=p=>p.map(v=>Math.round(v*1e7)).join(',');
 const length=t=>Math.hypot(t.end[0]-t.start[0],t.end[1]-t.start[1]);
@@ -40,7 +41,9 @@ export function planSolid(model,width,spacing,base) {
       const adjacency=source.polygons.map(p=>clipToRectangle(p,model.width,model.height,matrixMargin)).filter(p=>p.length>=3);
       const polygons=adjacency.map(p=>dual?insetGrain(p,width/2):p).filter(p=>p.length>=3);
       if(!polygons.length)continue;
-      const local=source.source??placeStrands(polygons[0],source.angle,width,model.edge,0,centerSpacing).tracks;
+      // Merge uses the same boundary-fitted layout; the convex envelope only
+      // supplies candidate roads. Region clipping preserves concavities/holes.
+      const local=balancedRoads(polygons.length===1?polygons[0]:convexEnvelope(polygons),source.angle,width,centerSpacing);
       const printable=local.filter(t=>length(t)>=width);
       if(!printable.length)continue;
       const region=regions.length;regions.push(polygons);

@@ -143,7 +143,11 @@ export function addPrintLayers(group, plan, model, scale, materials) {
       if(plan.solidGeometry){
         const tint=new Color();
         const data=clippedLayerMesh(layers[index],plan,model,profile,profileFraction,bottom,scale,
-          track=>tint.set(track.color??0xdf8b49).toArray());
+          track=>{
+            tint.set(track.color??0xdf8b49);
+            if(!track.color)tint.multiplyScalar(.96+.08*Math.cos(2*(track.angle-15)*Math.PI/180));
+            return tint.toArray();
+          });
         const geometry=new BufferGeometry();
         geometry.setAttribute("position",new BufferAttribute(data.positions,3));
         geometry.setAttribute("normal",new BufferAttribute(data.normals,3));

@@ -344,15 +344,17 @@ test("face programming sets every grain in a layer to one angle while stacking r
   const expanded = new Map((await grainRows(page)).map(cell => [cell.layer, cell.angle % 180]));
   assert.equal(expanded.size, 8);
   assert.equal(new Set(expanded.values()).size, 8);
-  assert.ok(await angle.locator('option[value="150"]').isDisabled());
+  assert.ok(await angle.locator('option[value="150"]').isEnabled());
   await angle.selectOption("custom");
   await slider.fill("150");
   await page.getByRole("button", { name: "Apply angle" }).click();
-  assert.ok(await page.getByRole("dialog", { name: "Custom angle" }).isVisible());
-  assert.match(await page.locator("#angleError").textContent(), /Layer 2/);
+  assert.equal(await angle.inputValue(), "150");
+  assert.ok((await grainRows(page)).filter(c=>c.layer===2||c.layer===3).every(c=>c.angle===150));
+  await angle.selectOption("custom");
   await slider.fill("180");
   await page.getByRole("button", { name: "Apply angle" }).click();
-  assert.match(await page.locator("#angleError").textContent(), /Layer 6/);
+  assert.equal(await angle.inputValue(), "180");
+  await angle.selectOption("custom");
   await slider.fill("53");
   await page.getByRole("button", { name: "Apply angle" }).click();
   assert.equal(await angle.inputValue(), "53");
@@ -419,6 +421,7 @@ test("the unit diagram selects the nearest full unit on the current layer and sy
   const page = await openWorkbench(t);
   await page.goto(url);
   await ready(page);
+  await page.locator('#selectionGuides').check();
   const picker = page.locator("#unitPicker");
   assert.deepEqual(await picker.locator("option").allTextContents(), ["Layer 1", "Layer 2", "Layer 3"]);
   await picker.selectOption("1");
@@ -484,7 +487,7 @@ test("the hexagonal palette recolors only a selected grain and saves exact custo
   await page.goto(url);
   await ready(page);
   const colors=page.getByRole("group",{name:"Grain color"});
-  assert.equal(await colors.getByRole("button").count(),6);
+  assert.equal(await colors.locator('.swatch').count(),6);
   assert.ok(await colors.getByRole("button",{name:"Black",exact:true}).isDisabled());
   await page.getByRole("button",{name:"Unit position a"}).click();
   const baseline=await snapshot(page);
@@ -711,6 +714,7 @@ test("clicking a grain highlights it and changing its angle updates one exported
   const page = await openWorkbench(t);
   await page.goto(url);
   await ready(page);
+  await page.locator('#selectionGuides').check();
   const before = (await download(page, "#csv")).split("\r\n");
   const canvas = await page.locator("#interactive canvas").boundingBox();
   const x = canvas.x + canvas.width / 2, y = canvas.y + canvas.height / 2;

@@ -15,12 +15,12 @@ export { stackOffset, lineIndex, weaveFamily, lineDirections } from "./programmi
 export { createPhaseWorker } from "./phase-client.mjs";
 export { hexCell, clipToRectangle } from "./hex-lattice.mjs";
 export { structureExamples } from "./structure-examples.mjs";
+export {colorTargets} from './color-selection.mjs';
 export { exportSTL, export3MF, exportPhaseSTL } from "./model-export.mjs";
 export { exportGcode } from "./gcode.mjs";
 
 const THICKNESS = 0.49;
-// A small display gap keeps touching layer faces legible from oblique views.
-const LAYER_PITCH = 0.53;
+const LAYER_PITCH = THICKNESS;
 
 function stripeTexture() {
   const pixels = new Uint8Array(32 * 4);
@@ -100,6 +100,10 @@ function disposeModel(group) {
 }
 
 export function createPreview(host, palette, onStatus, onCellPicked) {
+  const axes=document.createElement('div');
+  axes.className='coordinate-axes';axes.setAttribute('aria-label','Physical coordinates: XY print plane, Z layer stacking');
+  axes.innerHTML='<svg viewBox="0 0 110 100" role="img" aria-label="XYZ orientation"><circle cx="50" cy="48" r="3" fill="#554638"/>'+['X','Y','Z'].map((name,i)=>'<g data-axis="'+i+'" fill="'+['#b84b3d','#397a49','#376eb1'][i]+'"><line x1="50" y1="48" stroke="currentColor" stroke-width="2.5"/><text font-size="13" font-weight="700">'+name+'</text></g>').join('')+'</svg><span>XY plane · Z stack</span><div>'+['XY','XZ','YZ'].map(name=>'<button type="button" aria-label="View '+name+' plane" data-plane="'+name+'">'+name+'</button>').join('')+'</div>';
+  host.append(axes);
   const colors = Object.fromEntries(Object.entries(palette).map(([angle, color]) => {
     const radians = Number(angle) * Math.PI / 180;
     return [angle, { fill: new Color(color.fill), wall: new Color(color.wall),
@@ -111,6 +115,14 @@ export function createPreview(host, palette, onStatus, onCellPicked) {
   const printHome = new Vector3(0.06, 0.37, 1).normalize();
   camera.position.copy(printHome).multiplyScalar(4);
   const target = new Vector3();
+  axes.addEventListener('click',event=>{
+    const plane=event.target.dataset.plane;
+    if(!plane||!controls)return;
+    const direction={XY:[0,1,.0001],XZ:[0,0,-1],YZ:[1,0,0]}[plane];
+    controls.target.set(0,0,0);
+    camera.position.set(...direction).normalize().multiplyScalar(fitDistance||4);
+    controls.update();requestRender();
+  });
   const offset = new Vector3();
   const raycaster = new Raycaster();
   const pointer = new Vector2();
@@ -386,7 +398,7 @@ export function createPreview(host, palette, onStatus, onCellPicked) {
             for(let i=0;i<normals.length;i+=3){normals[i]=part.normals[i];normals[i+1]=part.normals[i+2];normals[i+2]=-part.normals[i+1];}
             geometry.setAttribute("normal",new Float32BufferAttribute(normals,3));
           }else geometry.computeVertexNormals();
-          if (isA && latest.grids.some(cells => cells.some(cell => cell.color))) {
+          if (isA) {
             const colors = new Float32Array(vertices.length), tint = new Color();
             const bins = latest.grids.map(cells => {
               const map = new Map(), size = latest.edge * 2;
@@ -408,7 +420,12 @@ export function createPreview(host, palette, onStatus, onCellPicked) {
                 const [nx,ny]=points[(j+1)%points.length];
                 return (nx-x)*(py-y)-(ny-y)*(px-x)>=-1e-5;
               }));
-              tint.set(cell?.color??shade); colors.set([tint.r,tint.g,tint.b],i);
+              tint.set(cell?.color??shade);
+              // A modest directional sheen distinguishes touching grains in
+              // top views without inserting geometric separation or changing
+              // the user's explicitly assigned colors.
+              if(cell&&!cell.color)tint.multiplyScalar(.96+.08*Math.cos(2*(cell.angle-15)*Math.PI/180));
+              colors.set([tint.r,tint.g,tint.b],i);
             }
             geometry.setAttribute("color",new Float32BufferAttribute(colors,3));
           }
@@ -507,6 +524,14 @@ export function createPreview(host, palette, onStatus, onCellPicked) {
       }
       if (outlinedCell !== selectedCell) drawOutline();
       renderer.render(scene, camera);
+      const rotation=camera.quaternion.clone().invert();
+      [[1,0,0],[0,0,-1],[0,1,0]].forEach((direction,i)=>{
+        const v=new Vector3(...direction).applyQuaternion(rotation),g=axes.querySelector('[data-axis="'+i+'"]');
+        const x=50+v.x*34,y=48-v.y*34;
+        g.style.color=['#b84b3d','#397a49','#376eb1'][i];
+        g.querySelector('line').setAttribute('x2',x);g.querySelector('line').setAttribute('y2',y);
+        g.querySelector('text').setAttribute('x',x+4);g.querySelector('text').setAttribute('y',y-4);
+      });
       if (!renderer.getContext().isContextLost()) report("ready");
     } catch (error) {
       fail(error);
@@ -567,6 +592,7 @@ export function createPreview(host, palette, onStatus, onCellPicked) {
       if (visible) startRenderer();
     },
     dispose() {
+      axes.remove();
       observer.disconnect();
       window.removeEventListener("resize", requestRender);
       visible = false;

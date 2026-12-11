@@ -163,6 +163,8 @@ dialog p{font-size:.86rem;line-height:1.45}
 .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px;flex-wrap:wrap}
 .view-row{flex-wrap:wrap;gap:7px 12px}.view-row .layer-total{display:flex;align-items:center;gap:5px}.layer-total input{width:48px;padding:5px}
 .grain-colors{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:7px;color:var(--muted);font-size:.77rem}
+.grain-colors select{width:auto;max-width:180px;padding:3px;font-size:.75rem}.grain-colors label{display:flex;align-items:center;gap:4px}.grain-colors input[type=checkbox]{width:auto}.coordinate-axes{position:absolute;left:22px;bottom:115px;width:110px;pointer-events:none;z-index:3;color:#625341;font-size:10px;text-align:center}.coordinate-axes svg{display:block;width:110px;height:100px}.coordinate-axes span{background:#fffaf2bd;padding:3px 5px;border-radius:4px}.coordinate-axes button{pointer-events:auto;padding:3px 5px;font-size:10px;margin-top:6px}
+@media(min-width:981px){.viewer-head{max-width:calc(100% - 440px)}body:has(#controls[data-collapsed=true]) .viewer-head{max-width:calc(100% - 36px)}}
 .swatch{box-sizing:border-box;width:24px;height:24px;padding:0;background:transparent;border:0;position:relative}
 .swatch::before,.swatch::after{content:"";position:absolute;inset:1px;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:#847367}
 .swatch::after{inset:2px;background:var(--swatch)}.swatch[aria-pressed=true]::before{background:#24645e;inset:0}
@@ -228,7 +230,7 @@ dialog p{font-size:.86rem;line-height:1.45}
 <section class="panel viewer" aria-label="Structure Preview">
 <div class="viewer-head">
   <div class="view-row"><strong>Structure Preview</strong><label class="layer-control">Layer<select id="layer"></select></label><label class="layer-total">Total layers<input form="controls" id="totalLayers" type="number" min="1" max="24" step="1" value="3" required></label></div>
-  <div class="grain-colors" id="grainColors" role="group" aria-label="Grain color"><span>Grain color</span><span id="colorSwatches"></span><label class="color-picker">Custom<input type="color" id="grainColor" aria-label="Custom grain color" value="#df8b49" disabled></label></div>
+  <div class="grain-colors" id="grainColors" role="group" aria-label="Grain color"><span>Grain color</span><span id="colorSwatches"></span><label class="color-picker">Custom<input type="color" id="grainColor" aria-label="Custom grain color" value="#df8b49" disabled></label><label>Apply to <select id="colorScope" aria-label="Color scope"><option value="cell">Selected cell</option><option value="line-0">Line 0°</option><option value="line-60">Line 60°</option><option value="line-90">Line 90°</option><option value="line-120">Line 120°</option><option value="plane">Current XY layer</option><option value="angle-plane">Same angle · current layer</option><option value="angle-volume">Same angle · whole specimen</option><option value="volume">Whole specimen</option></select></label><span id="colorCount"></span><button id="clearGrainColor" type="button">Clear colors</button><label><input type="checkbox" id="selectionGuides"> Selection guides</label></div>
   <div class="print-tools" id="printTools" hidden>
     <label>Display<select id="renderStyle"><option value="print">Printed strands</option><option value="layer">Printed layer</option><option value="solid">Solid grains</option></select></label>
     <label id="strandControl" title="Width of the deposited strand in the XY plane">Strand diameter / mm<input id="strandWidth" type="number" min="0.1" step="0.1" value="0.6"></label>
@@ -314,7 +316,7 @@ dialog p{font-size:.86rem;line-height:1.45}
   <p class="sub">Set directions and angle presets in Geometry. Repeated templates share the line settings across layers.</p>
 </fieldset>
 <fieldset id="faceLayout" hidden disabled>
-  <p class="sub">Every grain in a layer shares one angle. Choose a different orientation for each layer.</p>
+  <p class="sub">Every grain in an XY layer shares one angle. Layers stack along Z; repeated angles are allowed for parallel and cross-ply laminates.</p>
   <div id="faceLayerRows" class="layer-rows"></div>
 </fieldset>
 </section>
@@ -357,7 +359,7 @@ dialog p{font-size:.86rem;line-height:1.45}
     <div class="dialog-actions"><button id="cancelAngle" type="button">Cancel</button><button type="submit" class="primary">Apply angle</button></div>
   </form>
 </dialog>
-<script src="./grain-3d.bundle.js?v=210e55c2e20c"></script>
+<script src="./grain-3d.bundle.js?v=a3024a10f943"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -375,18 +377,10 @@ const angleDefaults=[30,90,150];
 const validAngle=angle=>Number.isFinite(angle)&&angle>=0&&angle<=180;
 const orientation=angle=>angle%180;
 const faceAngleOrder=[...new Set([30,90,150,60,120,0,...Array.from({length:180},(_,i)=>i*17%180)])];
-function distinctFaceAngles(angles=[]){
-  const reserved=new Set(angles.filter(validAngle).map(orientation));
-  const available=faceAngleOrder.filter(angle=>!reserved.has(angle));
-  const seen=new Set();
-  return Array.from({length:24},(_,i)=>{
-    const angle=angles[i];
-    if(!validAngle(angle)||seen.has(orientation(angle))) return available.shift();
-    seen.add(orientation(angle));
-    return angle;
-  });
+function normalizeFaceAngles(angles=[]){
+  return Array.from({length:24},(_,i)=>validAngle(angles[i])?angles[i]:faceAngleOrder[i]);
 }
-let faceAngles=distinctFaceAngles();
+let faceAngles=normalizeFaceAngles();
 const presetAngles=Object.keys(palette).map(Number);
 const angleOptions=presetAngles.map(angle=>'<option value="'+angle+'">'+angle+'°</option>').join('')+'<option value="custom">Custom angle…</option>';
 const swatches={Black:"#000000",White:"#ffffff",Orange:"#df8b49",Copper:"#9b5437",Sand:"#d6b38a",Teal:"#397870"};
@@ -415,12 +409,6 @@ let stackMode="direct",preset="αβγ",mergeGrains=false,connectBoundaries=true,
 const customEditing=()=>arrangements[program]==="custom";
 const cellEditKey=cell=>program==="face"?cell.templateId:cell.id;
 
-function findFaceAngleConflict(layer,angle){
-  if(program!=="face"||!Number.isInteger(layer)) return -1;
-  const count=$("totalLayers").valueAsNumber||model?.layers.length;
-  return faceAngles.findIndex((other,index)=>index<count&&index!==layer&&orientation(other)===orientation(angle));
-}
-
 function setAngleControl(input,angle,faceLayer){
   input.querySelector("[data-current]")?.remove();
   if(!presetAngles.includes(angle)){
@@ -433,7 +421,7 @@ function setAngleControl(input,angle,faceLayer){
   if(Number.isInteger(faceLayer)) input.dataset.faceLayer=faceLayer;
   else delete input.dataset.faceLayer;
   for(const option of input.options){
-    option.disabled=option.value!=="custom"&&findFaceAngleConflict(faceLayer,+option.value)!==-1;
+    option.disabled=false;
   }
 }
 function angleControl(attributes=""){return '<select data-angle-control '+attributes+'>'+angleOptions+'</select>'}
@@ -635,9 +623,8 @@ function showUnit(layer,cell){
 
 function editUnit(slot,angle,index){
   if(program==="face"){
-    if(findFaceAngleConflict(index,angle)!==-1){render();return}
     faceAngles[index]=angle;
-    faceAngles=distinctFaceAngles(faceAngles);
+    faceAngles=normalizeFaceAngles(faceAngles);
   }
   else pointUnits[index][slot]=angle;
   update();
@@ -670,10 +657,13 @@ function render(){
   $("cellAngleControl").firstChild.textContent=angleLabel+" ";
   $("cellAngle").setAttribute("aria-label",angleLabel);
   $("undoDelete").hidden=!canUndo;
-  $("grainColor").disabled=!cell;
+  const targets=Grain3D.colorTargets(model,current,cell,$("colorScope").value);
+  $("grainColor").disabled=!targets.length;
+  $("clearGrainColor").disabled=!targets.length;
+  $("colorCount").textContent=targets.length?targets.length+" cells": "Select a cell";
   $("grainColor").value=cell?.color??swatches.Orange;
   $("colorSwatches").querySelectorAll("button").forEach(button=>{
-    button.disabled=!cell;
+    button.disabled=!targets.length;
     button.setAttribute("aria-pressed",Boolean(cell&&button.dataset.color===(cell.color??swatches.Orange)));
   });
   if(cell){
@@ -687,7 +677,9 @@ function render(){
   const sequenceLabel=program==="face"?faceAngles[current]+"° layer":(program==="line"?"Line template ":"Layer unit ")+(layers[current]+1);
   $("stats").textContent="Layer "+(current+1)+" of "+grids.length+" · "+sequenceLabel+" · Stack "+layouts[current]+" · "+grids[current].length+" cells · Cell coverage "+(100*area/(model.width*model.height)).toFixed(2)+"%";
   updateVolume();
-  if(mode==="three") renderThree(current,cell??guide);
+  const selection=$("selectionGuides").checked
+    ?(targets.length>1?{cells:targets,anchor:cell}:cell??guide):null;
+  if(mode==="three") renderThree(current,selection);
   if(mode!=="three"||$("interactive").dataset.status==="error") renderSvg(zoom,pan);
 }
 
@@ -796,7 +788,7 @@ function getRoadSpacing(){
   const maximum=Math.max(minimum,2*model.edge);
   input.min=minimum;
   input.max=maximum;
-  $("spacingHint").textContent="Center-to-center range: "+round(minimum)+"–"+round(maximum)+" mm · 0.1 mm steps. Blank uses automatic spacing.";
+  $("spacingHint").textContent="Nominal center spacing: "+round(minimum)+"–"+round(maximum)+" mm · 0.1 mm steps. Boundary fitting distributes extra width between roads. Blank uses automatic spacing.";
   if(!input.value&&!input.validity.badInput) return undefined;
   if(input.valueAsNumber<minimum){$("spacingHint").textContent+=" Applied minimum: "+round(minimum)+" mm.";return minimum;}
   if(!input.checkValidity()) throw Error("Set rod center spacing within the displayed range.");
@@ -962,12 +954,6 @@ $("angleForm").onsubmit=event=>{
   const value=validateAngleInput();
   if(!validAngle(value)){$("angleNumber").focus();return}
   const layer=+input?.dataset.faceLayer;
-  const conflict=findFaceAngleConflict(layer,value);
-  if(conflict!==-1){
-    showAngleError("Layer "+(conflict+1)+" already uses this orientation. Choose a different angle.");
-    $("angleNumber").focus();
-    return;
-  }
   $("angleDialog").close();
   if(!input?.isConnected) return;
   angleUpdatePending=false;
@@ -1018,10 +1004,16 @@ for(const id of ["pointLayerRows","faceLayerRows"]){
 }
 function colorSelected(value){
   const cell=getSelectedCell();
-  if(!cell||!/^#[0-9a-f]{6}$/i.test(value)) return;
-  cellColors[program].set(cell.id,value.toLowerCase());
+  if(value!==null&&!/^#[0-9a-f]{6}$/i.test(value)) return;
+  for(const target of Grain3D.colorTargets(model,+$("layer").value,cell,$("colorScope").value)){
+    if(value===null)cellColors[program].delete(target.id);
+    else cellColors[program].set(target.id,value.toLowerCase());
+  }
   update();
 }
+$("colorScope").onchange=()=>render();
+$("selectionGuides").onchange=()=>render();
+$("clearGrainColor").onclick=()=>colorSelected(null);
 $("colorSwatches").onclick=event=>{
   const button=event.target.closest("[data-color]");
   if(button) colorSelected(button.dataset.color);
@@ -1104,7 +1096,7 @@ function restoreDesign(design,shared){
     angleOverrides.clear();
     for(const [key,value] of design.angles??[]) angleOverrides.set(key,value);
   }
-  if(program==="face") faceAngles=distinctFaceAngles(design.faceAngles);
+  if(program==="face") faceAngles=normalizeFaceAngles(design.faceAngles);
   if(program==="line"){
     lineMode=design.lineMode??"direct";
     $("lineCount").value=design.lineCount??"3";
@@ -1490,7 +1482,7 @@ document.addEventListener("click",event=>{
   const path=event.composedPath();
   if(selectedCellId!==null&&!["unit","cellTools","patterns","interactive","canvas","grainColors","angleDialog"].some(id=>path.includes($(id)))) selectCell(null);
 });
-let phaseWorker,phaseTimer,sentPlan,requestedPlan,requestKey,volumeId=0,phaseResult,phasePreview;
+let phaseWorker,phaseTimer,sentPlan,requestedPlan,requestKey,requestedGeometryKey,volumeId=0,phaseResult,phasePreview;
 let exportResult,exportPending,exportSequence=0;
 function cancelSolidExport(){
   exportResult=null;
@@ -1540,12 +1532,12 @@ function invalidateVolume(error){
   ++volumeId;
   clearTimeout(phaseTimer);
   cancelSolidExport();
-  requestedPlan=requestKey=phaseResult=phasePreview=null;
+  requestedPlan=requestKey=requestedGeometryKey=phaseResult=phasePreview=null;
   showVolume({error});
 }
 
 function refreshPhasePreview(){
-  phasePreview=phaseResult?.phaseA&&$("enablePhase").checked
+  phasePreview=phaseResult?.phaseA
     ?{...requestedPlan,phases:{...phaseResult,color:$("phaseColor").value,display:$("enablePhase").checked?$("phaseDisplay").value:"a"}}:null;
 }
 
@@ -1563,6 +1555,13 @@ function updateVolume(){
   try { plan=getPrintPlan(); } catch (failure) { error=failure.message; }
   const key=JSON.stringify([range,enabled,error]);
   if(key===requestKey&&plan===requestedPlan) return;
+  const geometryKey=plan&&JSON.stringify([model.width,model.height,plan.width,plan.height,
+    plan.layers.map(layer=>[layer.regions,layer.tracks.map(t=>[t.startFace,t.endFace,t.solidStartFace,t.solidEndFace,t.width,t.region,t.connector])])]);
+  // Coloring changes appearance, not the manufacturing bodies. Keep the solved
+  // meshes and exact export cache instead of rebuilding thousands of joins.
+  if(key===requestKey&&geometryKey===requestedGeometryKey&&phaseResult?.ready){
+    requestedPlan=plan;sentPlan=plan;refreshPhasePreview();return;
+  }
   clearTimeout(phaseTimer);
   // A Boolean build is synchronous inside its worker. Cancel obsolete work
   // rather than queueing every intermediate slider/input state behind it.
@@ -1572,6 +1571,7 @@ function updateVolume(){
   }
   cancelSolidExport();
   requestKey=key;
+  requestedGeometryKey=geometryKey;
   requestedPlan=plan;
   phasePreview=phaseResult=null;
   const id=++volumeId;
@@ -1624,7 +1624,7 @@ function setupMaterials(){
     const custom=menu.value==="";
     $("examplePurpose").textContent=custom
       ?(priorCustomProject?"Restore your design from before loading the example.":"Use the current design without applying an example.")
-      :examples[+menu.value].purpose;
+      :examples[+menu.value].purpose+" Regular hexagonal cells · XY print plane · Z stacking; layer 1 is the top layer.";
     $("loadExample").textContent=custom&&priorCustomProject?"Restore custom design":"Load example";
     $("loadExample").disabled=custom&&!priorCustomProject;
   };
@@ -1634,7 +1634,7 @@ function setupMaterials(){
       if(priorCustomProject) openExampleProject(priorCustomProject);
       return;
     }
-    const {angles,layouts}=examples[+menu.value];
+    const {angles,layouts,program:exampleProgram="point"}=examples[+menu.value];
     const prior=captureDesign();
     const modes=Object.fromEntries([...programSettings].filter(([name])=>name!==program)
       .map(([name,state])=>[name,state.design]));
@@ -1645,9 +1645,9 @@ function setupMaterials(){
     });
     const design={...prior, total:String(angles.length), stackMode:"cycle", preset:"",
       stackCount:String(layouts.length),stacks:{direct:layouts,cycle:layouts},
-      arrangement:"cycle",deleted:[],colors:[],units,angles:[],
+      arrangement:"cycle",deleted:[],colors:[],units,angles:[],faceAngles:Array.from({length:24},(_,i)=>Array.isArray(angles[i%angles.length])?angles[i%angles.length][0]:angles[i%angles.length]),
       phase:{...prior.phase,first:"1",last:""}};
-    const project={version:1,program:"point",design};
+    const project={version:1,program:exampleProgram,design};
     exampleProjects.set(project,{choice:menu.value,prior:base});
     openExampleProject(project);
   };
