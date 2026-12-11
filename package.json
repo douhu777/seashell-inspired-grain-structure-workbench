@@ -1,0 +1,16 @@
+{
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.65.1",
+    "three": "0.187.0"
+  },
+  "name": "seashell-inspired-grain-structure-workbench",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs"
+  },
+  "private": true,
+  "dependencies": {
+    "manifold-3d": "^3.5.5"
+  }
+}

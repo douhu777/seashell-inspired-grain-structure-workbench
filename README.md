@@ -1,1 +1,120 @@
-# seashell-inspired-grain-structure-workbench
+# Seashell-Inspired Grain Structure Workbench
+
+**Repaired source: [douhu777/seashell-inspired-grain-structure-workbench](https://github.com/douhu777/seashell-inspired-grain-structure-workbench)**
+
+Based on the original [yinzxmail-cmd workbench](https://github.com/yinzxmail-cmd/seashell-inspired-grain-structure-workbench), deployment revision `9fa0285`. The original live demo belongs to the upstream project and does not automatically receive these changes. Open this repository's `index.html` locally to use the repairs.
+
+Design layered hexagonal grain structures inspired by seashell microstructures. Set grain orientations and layer offsets, inspect the deposited strands in 3D, and export the mesh, data, or printer toolpaths. The workbench runs entirely in the browser.
+
+## Quick start
+
+1. Under **Geometry**, set the specimen length, width, and hexagon edge length in millimeters. The angle controls offer 30°, 60°, 90°, 150°, and a custom angle with both a slider and numeric input from 0° to 180°.
+2. Choose a programming mode and set **Total layers** at the top left of the preview.
+3. Under **Layer Stacking**, choose a repeating αβγ or ααα preset. For a custom sequence, choose whether to specify each layer or repeat a cycle.
+4. Drag to rotate, scroll to zoom, or right-drag to pan. On a touchscreen, drag with one finger to rotate, pinch to zoom, and drag with two fingers to pan. **Reset** restores the default view.
+5. Choose **Export** to download the project settings, geometry, or toolpaths.
+
+## Programming modes
+
+| Mode | What you edit |
+| --- | --- |
+| **Point Programming** | **In-layer Layout** lists the three positions for each numbered layer. **Repeated units** tiles that layer's unit vertically and along both diagonals. **Custom** provides individual grain edits. |
+| **Line Programming** | In **Geometry**, choose one or two distinct directions from 0°, 60°, 90°, and 120°. Each family supports a cycle of line angles or individual line edits. The selected direction is highlighted through the central grain. |
+| **Face Programming** | Each grain on a layer shares one angle, and every active layer uses a different orientation. Layer stacking controls physical offsets independently. |
+
+Select a position in the diagram or click the specimen to highlight its grain. Use an angle control or the hexagonal color swatches above the model. The full color picker and the six presets affect the selected grain's display color. Click outside the selection or press Esc to clear the highlight.
+
+With two line directions, the center grain is the coordinate origin. Each grain uses the angle of the intersecting line from strand 1 if the sum of the two oblique coordinates is odd, or from strand 2 if it is even. The perpendicular pair uses staggered half-step positions where needed, with an integral coordinate sum.
+
+In ααα stacking, all layers share the same lattice and grain centers align. In αβγ, the three layers occupy distinct lattice positions. In the cyclic order a center on the upper layer projects to a vertex of a lower-layer hexagon. For edge length s with screen Y pointing down, one coordinate convention for (α, β, γ) is (0, 0), (−√3s/2, −s/2), and (0, −s). The positions are equivalent up to whole lattice translations. [Yu et al., Fig. 3a and Methods](https://www.nature.com/articles/s41467-024-53850-w.pdf)
+
+Sample dimensions are shared across all three modes. When you switch modes with unsaved edits, **Save and stay** downloads an editable project file and keeps the mode open. **Discard and switch** returns the current mode to its last saved settings and opens the requested mode. Use **Export → Open project** to continue from a saved file.
+
+Select a grain and choose **Delete** to remove it from the model and exports. Point and Line Programming remove the grain on the selected layer. Face Programming removes the corresponding position from every layer. **Undo delete** restores the most recent removal in the current mode.
+
+## Solid geometry and printing
+
+The viewer and geometry exports use the same Manifold Boolean solid. The nominal
+bead retains the upstream printing profile: a stadium cross-section with a layer
+height equal to half the strand width. This is a tessellated solid model, not an
+nTop implicit-field implementation; the intersection and difference operations
+have the same solid-set meaning.
+
+- Each oriented rod is extended through its grain, then intersected with the
+  grain prism and the sample box. Oblique cuts therefore follow the actual wall;
+  circular profiles produce elliptical sections, rather than recessed round caps.
+- **Connect grain boundaries** is enabled by default. It adds full-height bonded
+  bands, half a nominal strand width inside each shared edge (one full width in
+  total). The outside sample boundary uses a full-width band. This intentionally
+  changes A's volume, which is recomputed from the final union. Disable the switch
+  only when an intentionally disconnected layout is wanted. Deleted grains remain
+  absent from A; deleting a separating strip can still disconnect the specimen.
+- **Merge matching grains** keeps the upstream shared-lane planning for equal-angle
+  grains. The resulting rods are clipped to their combined region.
+- Closed geometry calculation runs in a worker, with up to 12,000 rods. Larger
+  designs retain the solid-grain layout preview and show a geometry-limit message.
+  Reduce dimensions or increase spacing for printable solid export.
+- **Printed layer** displays the Boolean solid cut to that layer. Grain display
+  colors and the material B color remain editable. While solids are calculating,
+  the underlying grains are displayed. Export waits for the current result and
+  refuses a stale result after a design change.
+
+## Complementary material B
+
+Enable **Generate complementary material B**. The engine constructs
+`B = selected sample slab \ A`, rather than trying to place short B roads between
+A rods. The first/last layer controls select that slab, with Layer 1 at the top,
+as in the original workbench. For the full stack, A and B share exactly the same
+interface and cover the sample: `volume(A) + volume(B) = volume(sample)` within
+floating-point tolerance, with zero volumetric overlap. For a partial range, the
+unselected void intentionally remains empty.
+
+Inspect A, B, or both and download **Material A STL** / **Material B STL**. Both
+files have the same millimeter coordinates and origin. Import them together as
+parts of one object and assign the two printer materials in your slicer.
+A Boolean complement can contain several disconnected regions when A partitions
+the sample. The component counts report actual positive-volume components;
+negatively oriented closed cavity surfaces are not counted as separate parts.
+The engine does not add B bridges through A or claim every B feature meets a
+printer's minimum feature size.
+
+## Export formats
+
+| Format | Contents |
+| --- | --- |
+| **STL / 3MF** | The closed, clipped, unioned A solid, including enabled boundary bands. 3MF specifies millimeters. |
+| **Material A/B STL** | Separate Boolean phase solids with a shared origin. |
+| **G-code (rod paths only)** | The original single-extruder rod planner, with an explicit file-header notice. It does not contain the new bands or B. Slice the solid STL/3MF to manufacture the repaired geometry. |
+| **Project (.json)** | Editable dimensions, layer settings, and mode edits; existing projects remain loadable. |
+| **CSV / SVG** | Grain metadata and projected layout. |
+
+The G-code planner retains the original temperature, filament, build-volume,
+travel, and retraction checks. A printable two-material toolpath must come from
+a slicer configured for the actual printer and both materials.
+
+## Run locally or develop
+
+Download the repository and open `index.html` in a browser. Keep `grain-3d.bundle.js` beside it for 3D and mesh export.
+
+```sh
+npm ci
+npm run build
+npx playwright install chromium
+npm test
+```
+
+When editing the 3D or export modules, rebuild `grain-3d.bundle.js` before publishing. To test against an installed Chromium-based browser, set `GRAIN_TEST_CHROMIUM` to its executable path and run `npm test`.
+
+## References and dependencies
+
+- Structural inspiration from [Yu et al., Nature Communications (2024)](https://doi.org/10.1038/s41467-024-53850-w).
+- Interface inspiration from [Pretty Lattice](https://github.com/songfeitong/pretty-lattice).
+- 3D rendering uses Three.js. ZIP packaging for 3MF uses fflate. See the [Three.js license](THREE-LICENSE.txt) and [fflate license](FFLATE-LICENSE.txt).
+
+### Validation
+
+`npm test` includes an analytic 45-degree cylinder cut, closed oriented mesh-edge
+checks, one/two-layer connectivity, non-overlap and volume conservation, partial
+B slabs, STL/3MF serialization, live-browser aligned phase downloads, and the
+upstream interaction/planning regressions. The locked dependencies are installed
+with `npm ci`; rebuild the bundled worker and UI with `npm run build`.

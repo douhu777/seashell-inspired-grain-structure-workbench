@@ -1,0 +1,1672 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seashell-Inspired Grain Structure Workbench</title>
+<style>
+:root{font-family:"Segoe UI Variable","Microsoft YaHei",sans-serif;color:#182842;background:#f3f5fa;font-synthesis:none;--ink:#182842;--muted:#596982;--line:#e2e8f2;--blue:#333cc5}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #5362e9;outline-offset:2px}button{border:1px solid var(--line);background:white;border-radius:8px;padding:8px 12px;font-size:.85rem;font-weight:650}button:hover{border-color:#7983e9;color:var(--blue)}button:disabled{opacity:.45;cursor:default}header{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;gap:12px}.brand{display:flex;align-items:center;gap:11px;font-weight:750}.mark{background:#343bc0;color:white;border-radius:9px;display:grid;place-items:center;width:34px;height:34px;font-size:24px}.brand small{display:block;color:var(--muted);font-weight:550;font-size:.72rem;letter-spacing:.08em}header nav{display:flex;gap:8px}.primary{background:var(--blue);color:white;border-color:var(--blue)}.primary:hover{color:white;background:#242ba2}.layout{max-width:1550px;margin:auto;padding:30px 32px 24px}.intro{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:21px}h1{font-size:clamp(25px,3vw,38px);letter-spacing:-.055em;margin:0 0 7px}.intro p{margin:0;color:var(--muted);font-size:.93rem}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 8px 25px #25386609;min-width:0}.viewer{overflow:hidden}.viewer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}.viewer-head strong{font-size:.92rem}.tabs{display:flex;gap:4px;background:#f1f3f8;border-radius:9px;padding:3px}.tabs button{background:transparent;border-color:transparent;padding:6px 10px;color:var(--muted)}.tabs button[aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 4px #24325718}.stage{position:relative;height:clamp(400px,62vh,690px);background-color:#f7f9fd;background-image:radial-gradient(#9aaaca5a 1px,transparent 1px);background-size:18px 18px;overflow:hidden}.stage svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.stage svg:active{cursor:grabbing}.tools{position:absolute;right:14px;top:14px;display:flex;gap:4px}.tools button{min-width:35px;padding:7px}.legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 19px;padding:13px 17px;border-top:1px solid var(--line);font-size:.83rem;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:6px}.sw{height:11px;width:11px;border-radius:3px;display:inline-block}.stats{margin-left:auto}.sidebar{padding:0 17px 14px}.section{padding:15px 0;border-bottom:1px solid var(--line)}.section:last-child{border-bottom:0;padding-bottom:0}h2{font-size:.98rem;margin:0 0 11px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}label{display:grid;gap:5px;font-size:.82rem;color:var(--muted)}input,select{padding:7px 8px;border:1px solid #dbe3ef;border-radius:7px;background:#fff;width:100%;min-width:0;font-size:.86rem}input[type=checkbox]{width:auto}.pattern{display:grid;grid-template-columns:52px repeat(3,minmax(0,1fr));align-items:center;gap:6px;margin-bottom:6px}.pattern small{font-size:.77rem;color:var(--muted);text-align:center}.pattern strong{font-size:.82rem}.sub{font-size:.77rem;line-height:1.5;color:var(--muted);margin:7px 0 0}.stack{display:grid;grid-template-columns:1fr 90px;gap:8px}.presets{display:flex;flex-wrap:wrap;gap:5px}.presets button{font-size:.78rem;padding:6px 8px}.error{color:#9b2c3b;font-size:.82rem;margin:10px 0 0}.source{font-size:.78rem;color:var(--muted);margin:13px 0 0}.source a{color:var(--blue)}.layer-control{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted)}.layer-control select{width:auto}.viewer-actions{display:flex;gap:8px;align-items:center}
+.unit{display:grid;grid-template-columns:100px 1fr;gap:12px;align-items:center;margin-top:10px;padding:8px 10px;background:#f5f7fc;border:1px solid var(--line);border-radius:9px}.unit svg{display:block;width:100%;height:85px}.unit label{align-self:center}.unit select{margin-top:3px}.plan-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;margin-bottom:10px}.plan-head button{height:34px;border-color:#dbe3ef}.sequence-row{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:8px;align-items:end;margin-bottom:8px}.sequence-row button{height:34px;padding:0}.sequence-note{min-height:1.2em}
+.section-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}.section-title h2{margin:0}.mode-row{display:flex;gap:5px;margin:8px 0 10px}.mode-row button,.section-title button{padding:5px 8px;font-size:.78rem}.mode-row button[aria-pressed=true],.section-title button[aria-pressed=true]{background:#e9eafe;color:#323ba8;border-color:#c8cdf8}.plan-head .mode-row{margin:0}.spaced{margin-top:8px}.locked{opacity:.59}fieldset{border:0;padding:0;margin:0;min-width:0}[hidden]{display:none!important}
+@media(max-width:950px){.workspace{grid-template-columns:minmax(0,1fr) 295px}.layout{padding:20px 14px}header{padding:0 14px}.sidebar{padding-inline:12px}.stage{height:470px}}
+@media(max-width:730px){.workspace{grid-template-columns:1fr}.stage{height:410px}.intro{align-items:start}.viewer-head{flex-wrap:wrap}.legend .stats{margin-left:0}.sidebar{padding-inline:16px}}
+:root{background:#fff;--ink:#202839;--muted:#586477;--line:#e6eaf0;--blue:#3c438e}
+header{height:62px}.mark{background:#333b79}.primary:hover{background:#303773}
+.layout{max-width:1500px;padding-top:28px}.intro{margin-bottom:22px}.intro p{color:#5d6879}
+.workspace{grid-template-columns:minmax(0,1fr) 352px;gap:20px;align-items:start}
+.panel{border-color:#e2e7ee;border-radius:13px;box-shadow:0 2px 4px #2a3b5806}
+.stage{background-color:#fcfdff;background-image:radial-gradient(#dce3ed 1px,transparent 1px);background-size:20px 20px}
+.viewer-head{border-color:#edf0f4}.tabs{background:#f6f7fa}.legend{background:#fff;border-color:#edf0f4}
+.sidebar{padding:0;overflow:hidden}
+.contents{background:#fff;border-bottom:1px solid #e9edf3;padding:12px 15px}
+.contents [role=tablist]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;border:1px solid #edf0f5;background:#f6f7fa;border-radius:9px}
+.contents button{border:1px solid transparent;text-align:center;padding:7px 2px;border-radius:6px;color:#515e76;background:transparent;font-size:.79rem;line-height:1.25;white-space:nowrap}
+.contents button:hover{color:var(--blue)}
+.contents button[aria-selected=true]{background:#fff;color:var(--blue);border-color:#e7e9f4;box-shadow:0 1px 4px #24325714}
+.tab-body{max-height:max(430px,calc(100dvh - 250px));overflow:auto;scrollbar-width:thin;scrollbar-color:#d8deea transparent}
+.sidebar .section{padding:16px 16px 15px;border-bottom:1px solid #edf0f4}.sidebar .section:last-child{border-bottom:0}
+.sidebar>.error{margin:0;padding:10px 16px 12px;background:#fff6f7;border-top:1px solid #f1dfe2}
+.style-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}.style-tabs button{padding:6px 4px;color:#56647a}.style-tabs button[aria-pressed=true]{background:#f1f1fb;border-color:#daddf4;color:var(--blue)}
+.style-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.style-row select{padding:7px 8px}
+.unit-card{margin-top:12px;border:1px solid #e9edf3;border-radius:9px;background:linear-gradient(145deg,#fff,#f8f9fc);padding:9px 11px;display:grid;grid-template-columns:1fr 112px;gap:8px;align-items:center}.unit-card span{font-size:.81rem;font-weight:650;color:#445168}.unit-card svg{display:block;width:100%;height:78px}
+.section-title .presets{gap:4px}.section-title button{padding:5px 7px}
+@media(max-width:950px){.workspace{grid-template-columns:minmax(0,1fr) 298px;gap:13px}.sidebar .section{padding-inline:12px}.contents{padding-inline:11px}}
+@media(max-width:730px){.workspace{grid-template-columns:1fr}.tab-body{max-height:none;overflow:visible}}
+.program-directory{display:flex;align-items:center;gap:7px;height:46px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line)}
+.program-directory button{padding:5px 12px;background:transparent;border-color:transparent;color:var(--muted)}
+.program-directory button[aria-pressed=true]{color:var(--blue);background:#f1f1fb;border-color:#daddf4}
+.layout{max-width:none;padding:0}.intro{display:none}.workspace{display:block;position:relative;min-height:calc(100dvh - 108px)}
+.viewer{border:0;border-radius:0;box-shadow:none}.viewer-head{position:absolute;left:18px;top:16px;z-index:2;padding:7px 9px 7px 12px;border:1px solid #e6ebf1;border-radius:10px;background:#fff;box-shadow:0 3px 14px #25365e0b}
+.stage{height:calc(100dvh - 108px);min-height:490px}
+.stage svg{width:calc(100% - 326px)}.tools{left:18px;right:auto;top:auto;bottom:64px}
+.legend{position:absolute;left:18px;bottom:15px;z-index:1;max-width:calc(100% - 36px);padding:9px 12px;border:1px solid #e6ebf1;border-radius:9px;background:#fff;box-shadow:0 3px 14px #25365e0b}
+.sidebar{position:absolute;z-index:3;right:17px;top:16px;width:min(330px,calc(100% - 34px));max-height:calc(100% - 30px);box-shadow:0 12px 32px #20345715}
+.contents{padding-top:8px}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;padding-left:4px;font-size:.83rem;color:#445168}.panel-heading button{padding:4px 8px;font-size:.75rem;background:#f8f9fc}
+.tab-body{max-height:calc(100dvh - 231px)}.sidebar[data-collapsed=true]{width:auto}.sidebar[data-collapsed=true] .panel-heading{margin-bottom:0}
+.sidebar[data-collapsed=true] [role=tablist],.sidebar[data-collapsed=true] .tab-body,.sidebar[data-collapsed=true] .error{display:none!important}
+body:has(.sidebar[data-collapsed=true]) .stage svg{width:100%}
+.source{margin:0;padding:9px 18px;border-top:1px solid var(--line);font-size:.75rem}
+.interactive{position:relative;width:calc(100% - 364px);height:100%}
+.interactive canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.interactive canvas:active{cursor:grabbing}
+.stage:has(.interactive[data-display="print"]:not([hidden])){background:#fcfbf8}
+.legend:has(#printKey:not([hidden])) .angle-key{display:none}
+body:has(.sidebar[data-collapsed=true]) .interactive{width:100%}
+.render-notice{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:20px;text-align:center;pointer-events:none}
+.render-notice p{margin:0;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:.85rem}
+.render-notice button{pointer-events:auto}
+.tools button{flex:none}
+.view-help{align-self:center;margin-left:6px;padding:5px 7px;background:#fcfdff;color:var(--muted);font-size:.75rem}
+.viewer-head{display:block}
+.view-row{display:flex;align-items:center;gap:13px}
+.view-row>strong{font-size:.92rem}
+.print-tools{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.print-tools label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.print-tools select,.print-tools input{width:auto;font-size:.8rem;padding:4px 6px}
+.print-tools input{width:68px}
+.print-error{flex-basis:100%;margin:0;color:#9b2c3b;font-size:.8rem}
+.cell-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:.8rem}
+.cell-tools span{color:#0055d9;font-weight:650;white-space:nowrap}
+.cell-tools label{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.cell-tools select,.cell-tools button{width:auto;padding:4px 7px;font-size:.78rem}
+#deleteCell{color:#9b2c3b;border-color:#e8b5b9}
+#deleteCell:hover{background:#fff4f5}
+.gap-mark{display:inline-block;width:14px;border-top:2px dashed #34383e}
+#printNote{font-variant-numeric:tabular-nums}
+.column-editor{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.column-editor label:last-child{grid-column:1/-1}
+.export-menu{position:relative;z-index:5}
+.export-menu summary{display:block;list-style:none;cursor:pointer;border:1px solid var(--blue);border-radius:8px;background:var(--blue);color:#fff;padding:8px 13px;font-size:.85rem;font-weight:650}
+.export-menu summary::-webkit-details-marker{display:none}
+.export-menu summary:focus-visible{outline:2px solid #5362e9;outline-offset:2px}
+.export-options{position:absolute;top:calc(100% + 6px);right:0;display:grid;gap:3px;min-width:156px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px #2028391a}
+.export-options button{text-align:left;border-color:transparent;padding:6px 9px;white-space:nowrap}
+.export-options button:hover{background:#f1f1fb}
+.export-options #exportError{max-width:210px;padding:2px 8px 5px;color:#9b2c3b;font-size:.78rem}
+.stage #canvas{position:absolute;inset:0}
+.touch-help{display:none}
+@media(pointer:coarse){
+  .mouse-help{display:none}
+  .touch-help{display:inline}
+}
+@media(max-width:950px){
+  .sidebar{width:min(295px,calc(100% - 34px))}.stage svg{width:calc(100% - 278px)}
+  .interactive{width:calc(100% - 329px)}
+  .contents [role=tablist] button{font-size:.71rem}
+}
+@media(max-width:850px){
+  .program-directory{padding-inline:10px}
+  .viewer-head{left:10px;top:10px}.view-row>strong{display:none}.viewer-actions{gap:5px}
+  .sidebar{top:57px;right:10px;width:min(300px,calc(100% - 20px));max-height:calc(100% - 133px)}
+  .workspace:has(#cellTools:not([hidden])){--cell-tools-offset:42px}
+  .workspace:has(#printTools:not([hidden])) .sidebar{top:calc(112px + var(--cell-tools-offset, 0px));max-height:calc(100% - 188px - var(--cell-tools-offset, 0px))}
+  .tab-body{max-height:calc(100dvh - 276px);min-height:0;overflow:auto}
+  .stage svg,.interactive{width:100%}.legend{left:10px;bottom:10px;gap:6px 12px;max-width:calc(100% - 20px)}
+  .tools{left:10px;bottom:76px}
+  .viewer:has(#printTools:not([hidden])) .tools{bottom:102px}
+  .view-help,.tabs button{margin-left:0;padding-inline:7px}
+}
+@media(max-width:480px){
+  .program-directory{gap:4px;padding-inline:8px}
+  .program-directory button{flex:1;min-width:0;padding:5px 4px;font-size:.72rem;line-height:1.15}
+  .brand{font-size:.8rem;gap:8px}.mark{flex:0 0 28px;height:28px;font-size:21px}
+  header nav{flex-shrink:0;gap:5px}
+  header nav button{min-height:38px;font-size:.74rem;padding:6px 8px;white-space:nowrap}
+  .export-menu summary{display:flex;align-items:center;min-height:38px;padding:6px 8px;font-size:.78rem}
+  .viewer-head{padding:6px;max-width:calc(100% - 20px)}
+  .viewer-actions{gap:5px}.layer-control{gap:4px}
+  .layer-control select{padding-inline:5px;font-size:.8rem}
+  .print-tools{display:grid;grid-template-columns:auto 1fr;gap:6px 11px}
+  .print-tools label{display:grid;justify-items:start;font-size:.72rem;gap:3px}
+  .print-tools input{width:64px}
+  .print-error{grid-column:1/-1}
+  .viewer:has(#printTools:not([hidden])) .tools{bottom:124px}
+  .cell-tools{gap:7px;font-size:.73rem}
+  .cell-tools label{font-size:.73rem}
+  .workspace:has(#cellTools:not([hidden])){--cell-tools-offset:70px}
+  .workspace:has(#printTools:not([hidden])) .sidebar{top:calc(142px + var(--cell-tools-offset, 0px));max-height:calc(100% - 208px - var(--cell-tools-offset, 0px))}
+  .workspace:has(#printTools:not([hidden]) #printError:not([hidden])) .sidebar{top:calc(178px + var(--cell-tools-offset, 0px));max-height:calc(100% - 244px - var(--cell-tools-offset, 0px))}
+}
+@media(max-width:350px){
+  header{padding-inline:10px;gap:8px}
+  header nav button{padding-inline:6px}
+  .brand{font-size:.75rem;line-height:1.2}
+  .tabs button{padding-inline:4px}
+}
+:root{--ink:#34271d;--muted:#695a4b;--line:#e7ddd1;--blue:#864626;color:var(--ink);background:#fcf8f0}
+header,.program-directory,.viewer-head,.legend,.sidebar,.contents{background:#fffaf2;border-color:var(--line)}
+.mark,.primary,.export-menu summary{background:#864626;border-color:#864626}
+.primary:hover,.export-menu summary:hover{background:#6d371e}
+.program-directory button[aria-pressed=true],.contents button[aria-selected=true],
+.mode-row button[aria-pressed=true],.section-title button[aria-pressed=true]{background:#f4e2d0;color:#733b21;border-color:#e9cdb3}
+.contents [role=tablist]{background:#f6ede2;border-color:var(--line)}
+.contents [role=tab]{white-space:normal;min-width:0;padding-inline:5px}
+.stage:has(.interactive[data-display="print"]:not([hidden])){background:#faf4e9}
+.view-help,.unit-card{background:#f8eee1;color:var(--ink);border-color:var(--line)}
+.export-options{background:#fffaf2}
+button,input,select{border-color:var(--line)}
+button:hover,select:hover{border-color:#bd8d6a}
+.cell-tools span{color:#24645e}
+.unit-position{cursor:pointer}
+.unit-position[aria-disabled=true]{cursor:default;opacity:.4}
+.arrangement-modes button{flex:1}
+.arrangement-modes small{display:block;margin-top:3px;font-size:.72rem;font-weight:500;color:var(--muted)}
+#planeTemplate summary{cursor:pointer;color:var(--ink);font-size:.82rem;font-weight:650}
+button:focus-visible,input:focus-visible,select:focus-visible,#planeTemplate summary:focus-visible,.export-menu summary:focus-visible{outline:2px solid #a56539;outline-offset:2px}
+.export-options button:hover,.panel-heading button{background:#f8eee1}
+.unit-position:focus-visible{outline:none}
+.unit-position:focus-visible polygon:first-of-type{stroke:#24645e;stroke-width:.1}
+dialog{max-width:min(450px,calc(100vw - 24px));padding:18px;border:1px solid var(--line);border-radius:12px;background:#fffaf2;color:var(--ink)}
+dialog::backdrop{background:#2b211b65}
+dialog h2{margin:0 0 8px}
+dialog p{font-size:.86rem;line-height:1.45}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px;flex-wrap:wrap}
+.view-row{flex-wrap:wrap;gap:7px 12px}.view-row .layer-total{display:flex;align-items:center;gap:5px}.layer-total input{width:48px;padding:5px}
+.grain-colors{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:7px;color:var(--muted);font-size:.77rem}
+.swatch{box-sizing:border-box;width:24px;height:24px;padding:0;background:transparent;border:0;position:relative}
+.swatch::before,.swatch::after{content:"";position:absolute;inset:1px;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:#847367}
+.swatch::after{inset:2px;background:var(--swatch)}.swatch[aria-pressed=true]::before{background:#24645e;inset:0}
+.color-picker{display:flex;align-items:center;gap:4px}.color-picker input{width:25px;height:23px;padding:1px;cursor:pointer}
+.boundary-controls{position:absolute;right:17px;bottom:59px;z-index:4;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.merge-control{background:#fffaf2}.merge-control[aria-pressed=true]{background:#f4e2d0;color:#733b21;border-color:#e9cdb3}
+.layer-rows{display:grid;gap:6px}.layer-editor-row{display:grid;grid-template-columns:58px repeat(3,minmax(0,1fr));align-items:center;gap:5px}.face-layer-row{grid-template-columns:1fr 1fr}
+.line-settings{display:grid;gap:8px}.line-settings .mode-row{margin:1px 0}.line-family{padding:9px 0;margin:0;border-top:1px solid var(--line)}
+.line-family legend{color:var(--ink);font-weight:650;font-size:.82rem;padding:0 5px 0 0}.line-family .grid{grid-template-columns:1fr 1fr}
+.line-angles{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:6px;margin-top:8px}
+.angle-range{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:.82rem;color:var(--muted)}.angle-range input{accent-color:#864626}
+#angleDialog{width:min(340px,calc(100vw - 24px))}.angle-number{margin-top:10px}
+#angleNumber[aria-invalid=true]{border-color:#a52f39;outline-color:#a52f39;background:#fff1ef;color:#8a252c}
+.sidebar{display:flex;flex-direction:column}.sidebar .contents{flex:none}.sidebar .tab-body{min-height:0}
+@media(max-width:850px){.workspace .sidebar{top:calc(115px + var(--cell-tools-offset, 0px))}.workspace:has(#printTools:not([hidden])) .sidebar{top:calc(185px + var(--cell-tools-offset, 0px));max-height:calc(100% - 292px - var(--cell-tools-offset, 0px))}}
+@media(max-width:480px){.boundary-controls{bottom:210px;right:10px;flex-direction:column;align-items:flex-end}.merge-control{padding:6px 8px}.grain-colors{gap:4px}.view-row .layer-total{font-size:.72rem}.layer-total input{width:43px}}
+@media(min-width:851px){
+  .sidebar{width:min(384px,calc(100% - 34px));max-height:calc(100% - 120px)}
+  .interactive,.stage #canvas{width:calc(100% - 418px)}
+  body:has(.sidebar[data-collapsed=true]) .stage #canvas{width:100%}
+}
+@media(min-width:851px) and (max-width:1000px){
+  .sidebar{width:340px}
+  .interactive,.stage #canvas{width:calc(100% - 374px)}
+}
+@media(max-width:480px){
+  .workspace:has(.sidebar[data-collapsed=false]) .viewer{position:relative}
+  .workspace .sidebar#controls[data-collapsed=false]{position:static;width:auto;max-height:none;margin:0 10px 12px;overflow-anchor:none}
+  .sidebar[data-collapsed=false] .tab-body{max-height:none;overflow:visible}
+}
+.panel-heading button{touch-action:manipulation}
+.phase-toggle{display:flex;align-items:center;gap:7px}
+#phaseControls{margin-top:10px}
+#phaseControls .grid{grid-template-columns:1fr 1fr}
+#phaseControls .presets,#loadExample{margin-top:8px}
+</style>
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true">⬡</span><div>Seashell-Inspired Grain Structure Workbench</div></div>
+  <nav aria-label="Export">
+    <details id="exportMenu" class="export-menu">
+      <summary>Export</summary>
+      <div class="export-options">
+        <button id="export-stl" type="button">STL (.stl)</button>
+        <button id="export-3mf" type="button">3MF (.3mf)</button>
+        <button id="export-gcode" type="button">G-code (rod paths only)</button>
+        <button id="csv" type="button">CSV (.csv)</button>
+        <button id="svg" type="button">SVG (.svg)</button>
+        <button id="export-project" type="button">Save project (.json)</button>
+        <button id="open-project" type="button">Open project</button>
+        <input id="projectFile" type="file" accept=".json,application/json" hidden>
+        <p id="exportError" role="alert" hidden></p>
+      </div>
+    </details>
+  </nav>
+</header>
+<nav class="program-directory" aria-label="Programming modes">
+  <button type="button" data-program="point" aria-pressed="true">Point Programming</button>
+  <button type="button" data-program="line" aria-pressed="false">Line Programming</button>
+  <button type="button" data-program="face" aria-pressed="false">Face Programming</button>
+</nav>
+<main class="layout">
+<div class="intro"><div><h1>Bioinspired Grain Structure</h1><p>Design cell orientations, repeat patterns, and offset layers.</p></div></div>
+<div class="workspace">
+<section class="panel viewer" aria-label="Structure Preview">
+<div class="viewer-head">
+  <div class="view-row"><strong>Structure Preview</strong><label class="layer-control">Layer<select id="layer"></select></label><label class="layer-total">Total layers<input form="controls" id="totalLayers" type="number" min="1" max="24" step="1" value="3" required></label></div>
+  <div class="grain-colors" id="grainColors" role="group" aria-label="Grain color"><span>Grain color</span><span id="colorSwatches"></span><label class="color-picker">Custom<input type="color" id="grainColor" aria-label="Custom grain color" value="#df8b49" disabled></label></div>
+  <div class="print-tools" id="printTools" hidden>
+    <label>Display<select id="renderStyle"><option value="print">Printed strands</option><option value="layer">Printed layer</option><option value="solid">Solid grains</option></select></label>
+    <label id="strandControl" title="Width of the deposited strand in the XY plane">Strand diameter / mm<input id="strandWidth" type="number" min="0.01" step="any" value="0.6"></label>
+    <p id="printError" class="print-error" role="alert" hidden></p>
+  </div>
+  <div class="cell-tools" id="cellTools" hidden>
+    <span id="cellInfo" aria-live="polite"></span>
+    <label id="cellAngleControl">Cell angle <select id="cellAngle"><option value="30">30°</option><option value="90">90°</option><option value="150">150°</option></select></label>
+    <button type="button" id="clearCell" aria-label="Clear selection">Clear</button>
+    <button type="button" id="deleteCell" aria-label="Delete selected grain">Delete</button>
+    <button type="button" id="undoDelete" aria-label="Undo deletion" hidden>Undo delete</button>
+  </div>
+</div>
+<div class="stage">
+  <svg id="canvas" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hexagonal grain structure"></svg>
+  <div class="interactive" id="interactive" hidden>
+    <div id="renderNotice" class="render-notice" hidden><p id="renderStatus" role="status"></p><button type="button" id="retry3d" hidden>Retry 3D</button></div>
+  </div>
+  <div class="tools">
+    <button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Reset</button>
+    <span id="viewHelp" class="view-help" hidden><span class="mouse-help">Drag to rotate · Scroll to zoom · Right-drag to pan</span><span class="touch-help">One finger to rotate · Pinch to zoom · Two fingers to pan</span><span> · Select a grain to edit or delete</span></span>
+  </div>
+  <div class="boundary-controls">
+    <button type="button" id="connectBoundaries" class="merge-control" aria-pressed="true" title="Add bonded full-height grain-boundary bands">Connect grain boundaries</button>
+    <button type="button" id="mergeGrains" class="merge-control" aria-pressed="false" title="Realign and join strands across adjacent grains with matching angles">Merge matching grains</button>
+  </div>
+</div>
+<div class="legend"><span class="angle-key"><i class="sw" style="background:#bc763c"></i>30°</span><span class="angle-key"><i class="sw" style="background:#c68d58"></i>60°</span><span class="angle-key"><i class="sw" style="background:#9c6f2f"></i>90°</span><span class="angle-key"><i class="sw" style="background:#a8513d"></i>150°</span><span id="printKey" hidden><i class="sw" style="background:#df8b49"></i>Deposited material</span><span id="gapLegend" hidden><i class="gap-mark"></i>Unfilled gap</span><span id="stats" class="stats" aria-live="polite"></span><span id="printNote" aria-live="polite" hidden></span><span id="mergeNote" role="status" hidden></span></div>
+</section>
+<form class="panel sidebar" id="controls" data-collapsed="false">
+<div class="contents"><div class="panel-heading"><strong>Parameters</strong><button type="button" id="togglePanel" aria-expanded="true">Hide</button></div><div role="tablist" aria-label="Parameter tabs"><button type="button" role="tab" id="tab-geometry" aria-controls="panel-geometry" aria-selected="true">Geometry</button><button type="button" role="tab" id="tab-intralayer" aria-controls="panel-intralayer" aria-selected="false" tabindex="-1">In-layer Layout</button><button type="button" role="tab" id="tab-interlayer" aria-controls="panel-interlayer" aria-selected="false" tabindex="-1">Layer Stacking</button></div></div>
+<div class="tab-body" id="panel-geometry" role="tabpanel" aria-labelledby="tab-geometry">
+<section class="section" id="geometry"><h2>Sample Dimensions</h2><div class="grid"><label>Length / mm<input id="width" type="number" min="1" max="250" step="any" value="35" required></label><label>Width / mm<input id="height" type="number" min="1" max="250" step="any" value="24" required></label><label>Cell edge / mm<input id="edge" type="number" min=".25" max="50" step="any" value="2" required></label></div></section>
+<section class="section">
+  <h2>Print spacing and fill</h2>
+    <label title="Distance between rod centerlines before local seam adjustments">Rod center spacing / mm<input id="rodSpacing" form="spacing-editor" type="number" step="any" placeholder="Auto" aria-describedby="spacingHint"></label>
+    <p class="sub" id="spacingHint"></p>
+  <p class="sub"><strong id="fillRate" role="status">Calculating fill…</strong></p>
+</section>
+<section class="section">
+  <h2>Structure examples</h2>
+  <label>Bioinspired example<select id="structureExample"><option value="">No preset</option></select></label>
+  <p id="examplePurpose" class="sub"></p>
+  <button type="button" id="loadExample">Load example</button>
+</section>
+<section class="section">
+  <h2>Two-material geometry</h2>
+  <label class="phase-toggle"><input type="checkbox" id="enablePhase"> Generate complementary material B</label>
+  <fieldset id="phaseControls" hidden>
+    <div class="grid">
+      <label>First layer<input type="number" id="phaseFirst" form="phase-editor" min="1" step="1" value="1"></label>
+      <label>Last layer<input type="number" id="phaseLast" form="phase-editor" min="1" step="1" placeholder="All"></label>
+      <label>Material B color<input type="color" id="phaseColor" value="#388cbd"></label>
+      <label>Phase display<select id="phaseDisplay"><option value="both">Both materials</option><option value="a">Material A</option><option value="b">Material B</option></select></label>
+    </div>
+    <p class="sub" id="phaseStatus" role="status"></p>
+    <div class="presets"><button type="button" id="exportPhaseA">Material A STL</button><button type="button" id="exportPhaseB">Material B STL</button></div>
+  </fieldset>
+</section>
+<section class="section" id="patternSettings">
+  <h2>Cell Patterns</h2>
+  <label id="unitPickerLabel">Layer<select id="unitPicker"></select></label>
+  <div class="unit-card"><span id="unitLabel">Layer 1 · Center unit</span><svg id="unit" role="group" aria-label="Three-cell unit preview"></svg></div>
+  <div id="patterns" class="style-row spaced"></div>
+</section>
+<section class="section line-settings" id="lineGeometry" hidden>
+  <h2>Line directions</h2>
+  <div class="mode-row" role="group" aria-label="Line strands"><button type="button" id="singleLine" aria-pressed="true">Single strand</button><button type="button" id="doubleLine" aria-pressed="false">Double strand</button></div>
+  <div id="lineFamilies"></div>
+</section>
+</div>
+<div class="tab-body" id="panel-intralayer" role="tabpanel" aria-labelledby="tab-intralayer" hidden>
+<section class="section"><h2>In-layer Layout</h2>
+<fieldset id="pointLayout">
+  <div class="mode-row arrangement-modes" role="group" aria-label="Point programming layout"><button type="button" id="pointUnitCycle" data-arrangement="cycle" aria-pressed="false">Repeated units<small>Repeat</small></button><button type="button" id="pointUnitCustom" data-arrangement="custom" aria-pressed="true">Custom<small>No repeat</small></button></div>
+  <p id="sequenceNote" class="sub sequence-note" aria-live="polite"></p>
+  <div id="pointLayerRows" class="layer-rows"></div>
+</fieldset>
+<fieldset id="lineLayout" hidden disabled>
+  <div class="mode-row" role="group" aria-label="Column template mode"><button type="button" id="lineDirect" aria-pressed="true">Independent layers</button><button type="button" id="lineRepeat" aria-pressed="false">Repeat templates</button></div>
+  <label id="lineCountLabel" hidden>Column templates per cycle<input id="lineCount" type="number" min="1" max="24" step="1" value="3" required disabled></label>
+  <p class="sub">Set directions and angle presets in Geometry. Repeated templates share the line settings across layers.</p>
+</fieldset>
+<fieldset id="faceLayout" hidden disabled>
+  <p class="sub">Every grain in a layer shares one angle. Choose a different orientation for each layer.</p>
+  <div id="faceLayerRows" class="layer-rows"></div>
+</fieldset>
+</section>
+</div>
+<div class="tab-body" id="panel-interlayer" role="tabpanel" aria-labelledby="tab-interlayer" hidden>
+<section class="section"><div class="section-title"><h2>Layer Stacking</h2><div class="presets" role="group" aria-label="Stacking presets"><button type="button" data-preset="ααα" aria-pressed="false">ααα</button><button type="button" data-preset="αβγ" aria-pressed="true">αβγ</button><button type="button" data-preset="" aria-pressed="false">Custom</button></div></div><fieldset id="stackControls" disabled><div class="mode-row" role="group" aria-label="Stacking sequence mode"><button type="button" id="stackDirect" aria-pressed="false">No repeat</button><button type="button" id="stackCycle" aria-pressed="true">Repeat</button></div><label id="stackCountLabel">Sequences per cycle<input id="stackCount" type="number" min="1" max="24" value="3" required></label><label class="spaced">Stacking sequence<input id="stackOrder" value="α β γ" maxlength="95" spellcheck="false" required></label></fieldset><p id="stackNote" class="sub sequence-note" aria-live="polite"></p><p class="sub">Use only α, β, and γ, for example ααβ or α β γ. Spaces and commas are allowed. Layers with the same letter share an offset. α is the baseline.</p></section>
+</div>
+<p id="error" class="error" role="alert" hidden></p>
+</form>
+</div><p class="source">Structure reference <a href="https://doi.org/10.1038/s41467-024-53850-w" target="_blank" rel="noopener">Yu et al. · Nature Communications (2024)</a></p>
+</main>
+<dialog id="switchDialog" aria-labelledby="switchTitle">
+  <h2 id="switchTitle">Unsaved changes</h2>
+  <p id="switchDescription">Switching modes will discard edits made since your last save. Save a project file to stay in this mode.</p>
+  <div class="dialog-actions"><button type="button" id="discardSwitch">Discard and switch</button><button type="button" id="saveAndStay" class="primary" autofocus>Save and stay</button></div>
+</dialog>
+<dialog id="gcodeDialog" aria-labelledby="gcodeTitle">
+  <form id="gcodeForm">
+    <h2 id="gcodeTitle">G-code export</h2>
+    <p>Rod paths only. To print bonded grain boundaries or material B, export STL/3MF and slice the solid geometry.</p>
+    <p>Use a single-extruder Marlin-compatible printer with a positive XY origin. Review the toolpaths and printer settings before running the file.</p>
+    <div class="grid">
+      <label>Filament diameter / mm<input name="filament" type="number" min="1" max="4" step="0.01" value="1.75" required></label>
+      <label>Nozzle / °C<input name="hotend" type="number" min="170" max="300" value="210" required></label>
+      <label>Bed / °C<input name="bed" type="number" min="0" max="120" value="60" required></label>
+      <label>Build X / mm<input name="bedX" type="number" min="1" value="220" required></label>
+      <label>Build Y / mm<input name="bedY" type="number" min="1" value="220" required></label>
+      <label>Build Z / mm<input name="bedZ" type="number" min="1" value="220" required></label>
+    </div>
+    <p id="gcodeError" class="print-error" role="alert" hidden></p>
+    <div class="dialog-actions"><button id="cancelGcode" type="button">Cancel</button><button type="submit" class="primary">Download G-code</button></div>
+  </form>
+</dialog>
+<dialog id="angleDialog" aria-labelledby="angleTitle">
+  <form id="angleForm" method="dialog" novalidate>
+    <h2 id="angleTitle">Custom angle</h2>
+    <div class="angle-range"><span>0°</span><input type="range" id="angleRange" min="0" max="180" step="any" aria-label="Custom angle in degrees"><span>180°</span></div>
+    <label class="angle-number">Angle in degrees<input type="number" id="angleNumber" min="0" max="180" step="any" required aria-invalid="false" aria-describedby="angleError"></label>
+    <p id="angleError" class="error" role="alert" hidden></p>
+    <div class="dialog-actions"><button id="cancelAngle" type="button">Cancel</button><button type="submit" class="primary">Apply angle</button></div>
+  </form>
+</dialog>
+<script src="./grain-3d.bundle.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const palette={
+  30:{fill:"#f2c8a0",line:"#995525",wall:"#cd8951",shade:"#9e5c31"},
+  60:{fill:"#f0d3b3",line:"#915d34",wall:"#c68d58",shade:"#9e663c"},
+  90:{fill:"#efdaaa",line:"#866126",wall:"#bb904e",shade:"#8f682f"},
+  150:{fill:"#edb9a7",line:"#8e4437",wall:"#cb7a62",shade:"#a45140"},
+};
+const schemes={1:[30,90,150],2:[90,150,30],3:[150,30,90]};
+const slots=["a","b","c"];
+const defaultUnits=Object.values(schemes);
+const pointUnits=Array.from({length:24},(_,i)=>[...defaultUnits[i%3]]);
+const angleDefaults=[30,90,150];
+const validAngle=angle=>Number.isFinite(angle)&&angle>=0&&angle<=180;
+const orientation=angle=>angle%180;
+const faceAngleOrder=[...new Set([30,90,150,60,120,0,...Array.from({length:180},(_,i)=>i*17%180)])];
+function distinctFaceAngles(angles=[]){
+  const reserved=new Set(angles.filter(validAngle).map(orientation));
+  const available=faceAngleOrder.filter(angle=>!reserved.has(angle));
+  const seen=new Set();
+  return Array.from({length:24},(_,i)=>{
+    const angle=angles[i];
+    if(!validAngle(angle)||seen.has(orientation(angle))) return available.shift();
+    seen.add(orientation(angle));
+    return angle;
+  });
+}
+let faceAngles=distinctFaceAngles();
+const presetAngles=Object.keys(palette).map(Number);
+const angleOptions=presetAngles.map(angle=>'<option value="'+angle+'">'+angle+'°</option>').join('')+'<option value="custom">Custom angle…</option>';
+const swatches={Black:"#000000",White:"#ffffff",Orange:"#df8b49",Copper:"#9b5437",Sand:"#d6b38a",Teal:"#397870"};
+$("colorSwatches").innerHTML=Object.entries(swatches).map(([name,color])=>'<button class="swatch" type="button" style="--swatch:'+color+'" data-color="'+color+'" aria-label="'+name+'" aria-pressed="false" disabled></button>').join('');
+const stacks={direct:"α β γ",cycle:"α β γ"};
+const viewer=$("canvas");
+const root3=Math.sqrt(3);
+const round=n=>+n.toFixed(5);
+let model, preview, updateFrame=null, mode="stacked", zoom=1, pan=[0,0], drag=null;
+let plannedModel, plannedWidth, plannedSpacing, printPlan, printFrame=null;
+let centerUnit=[],centerGrid;
+const angleOverrides=new Map();
+const defaultFamily={mode:"custom",repeat:angleDefaults,edits:{}};
+const defaultLine={count:1,directions:[90,0],families:{}};
+let lineDesigns=new Map();
+const lineDesign=index=>lineDesigns.get(index)??defaultLine;
+const lineFamily=(design,direction)=>design.families[direction]??defaultFamily;
+const positiveMod=(n,divisor)=>(n%divisor+divisor)%divisor;
+const lineAngle=(family,key)=>family.mode==="custom"&&Object.hasOwn(family.edits,key)?family.edits[key]:family.repeat[positiveMod(key,family.repeat.length)];
+const deletedGrains={point:new Set(),line:new Set(),face:new Set()};
+const cellColors={point:new Map(),line:new Map(),face:new Map()};
+const arrangements={point:"custom"};
+let selectedCellId=null;
+let program="point",lineMode="direct",selectedLines=[0,0],guideAxis=null,lineEditorKey="";
+let stackMode="direct",preset="αβγ",mergeGrains=false,connectBoundaries=true,pendingAngle=null,angleUpdatePending=false;
+const customEditing=()=>arrangements[program]==="custom";
+const cellEditKey=cell=>program==="face"?cell.templateId:cell.id;
+
+function findFaceAngleConflict(layer,angle){
+  if(program!=="face"||!Number.isInteger(layer)) return -1;
+  const count=$("totalLayers").valueAsNumber||model?.layers.length;
+  return faceAngles.findIndex((other,index)=>index<count&&index!==layer&&orientation(other)===orientation(angle));
+}
+
+function setAngleControl(input,angle,faceLayer){
+  input.querySelector("[data-current]")?.remove();
+  if(!presetAngles.includes(angle)){
+    const option=new Option(angle+"°",angle);
+    option.dataset.current="true";
+    input.add(option,input.options.length-1);
+  }
+  input.value=String(angle);
+  input.dataset.angle=angle;
+  if(Number.isInteger(faceLayer)) input.dataset.faceLayer=faceLayer;
+  else delete input.dataset.faceLayer;
+  for(const option of input.options){
+    option.disabled=option.value!=="custom"&&findFaceAngleConflict(faceLayer,+option.value)!==-1;
+  }
+}
+function angleControl(attributes=""){return '<select data-angle-control '+attributes+'>'+angleOptions+'</select>'}
+$("cellAngle").dataset.angleControl="";
+$("cellAngle").innerHTML=angleOptions;
+$("patterns").innerHTML=slots.map((slot,i)=>'<label>Position '+slot+angleControl('id="unit-angle-'+i+'"')+'</label>').join('');
+const patternControls=Array.from($("patterns").querySelectorAll("select"));
+const defaultProgramSettings={
+  total:"3",layer:"0",stackMode:"direct",stackCount:"3",stacks:{...stacks},
+  preset:"αβγ",panel:"tab-intralayer"
+};
+const programSettings=new Map();
+
+const parseStack=value=>Array.from(value.toLowerCase().replace(/[\s,，、→-]/g,""));
+function getStack(total){
+  if(preset) return Array.from({length:total},(_,i)=>Array.from(preset)[i%3]);
+  const symbols=parseStack($("stackOrder").value);
+  if(!symbols.length||symbols.some(symbol=>!"αβγ".includes(symbol))) throw Error("Use only α, β, and γ in the stacking sequence. Spaces and commas are allowed.");
+  const expected=stackMode==="cycle"?+$("stackCount").value:total;
+  if(symbols.length!==expected) throw Error("Enter "+expected+" stacking letters. You entered "+symbols.length+".");
+  return Array.from({length:total},(_,i)=>symbols[i%symbols.length]);
+}
+
+function polygon(x,y,r){
+  return Array.from({length:6},(_,i)=>[x+r*Math.cos((60*i-90)*Math.PI/180),y+r*Math.sin((60*i-90)*Math.PI/180)]);
+}
+
+function clipPolygon(points,width,height){
+  // Clip against the four edges of the sample, retaining partial hexagons.
+  for(const [axis,bound,sign] of [[0,0,1],[0,width,-1],[1,0,1],[1,height,-1]]){
+    const clipped=[];
+    for(let i=0;i<points.length;i++){
+      const a=points[i],b=points[(i+1)%points.length];
+      const insideA=(a[axis]-bound)*sign>=0,insideB=(b[axis]-bound)*sign>=0;
+      if(insideA) clipped.push(a);
+      if(insideA!==insideB){
+        const t=(bound-a[axis])/(b[axis]-a[axis]);
+        const point=[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];
+        point[axis]=bound;
+        clipped.push(point);
+      }
+    }
+    points=clipped;
+  }
+  return points;
+}
+
+function build(){
+  const width=+$("width").value,height=+$("height").value,edge=+$("edge").value;
+  const total=+$("totalLayers").value;
+  const point=program==="point",line=program==="line",face=program==="face";
+  const lineCount=lineMode==="cycle"?+$("lineCount").value:total;
+  if(line&&lineCount>total) throw Error("The number of column templates cannot exceed the layer count.");
+  if(!$("controls").checkValidity()) throw Error("Enter valid dimensions, a layer count, and a sequence.");
+  const layers=Array.from({length:total},(_,i)=>{
+    if(line) return i%lineCount;
+    return i;
+  });
+  const layouts=getStack(total);
+  const pitch=root3*edge;
+  // A three-cell basis on the triangular lattice. These bases tile without overlap.
+  const basis=[[0,0],[1,0],[0,1]];
+  const spanX=Math.ceil(width/pitch)+5,spanY=Math.ceil(height/(1.5*edge))+5;
+  if(spanX*spanY*layers.length>42000) throw Error("Too many cells. Increase the cell edge length or reduce the layer count.");
+  const groups=[];
+  // Three cosets cover the honeycomb; halo anchors supply clipped boundary cells.
+  for(let row=-3;row<spanY;row++){
+    for(let col=-3-Math.floor(row/2);col<spanX-Math.floor(row/2);col++){
+      if((col-row)%3!==0) continue;
+      const points=basis.map(([dq,dr])=>[
+        pitch*(col+dq+(row+dr)/2)+pitch/2,edge*(1+1.5*(row+dr)),2*(col+dq)+row+dr+1
+      ]);
+      if(points.every(([x,y])=>x+pitch<0||x-pitch>width||y+2*edge<0||y-2*edge>height)) continue;
+      groups.push({row,col,points});
+    }
+  }
+  const lineGeometry=[];
+  const grids=layers.map((sequenceIndex,layer)=>{
+    const letter=layouts[layer];
+    const [dx,dy]=Grain3D.stackOffset(letter,edge);
+    const clippedGroups=groups.map(({row,col,points})=>{
+      const cells=points.map(([x,y,column],slot)=>{
+        x+=dx;y+=dy;
+        const templateId=[row,col,slot].join(":");
+        const [dq,dr]=basis[slot];
+        return {id:layer+":"+templateId,templateId,x,y,column,q:col+dq,r:row+dr,slot,points:clipPolygon(polygon(x,y,edge),width,height)};
+      }).filter(c=>Math.abs(c.points.reduce((area,[x,y],i)=>{
+        const next=c.points[(i+1)%c.points.length];
+        return area+x*next[1]-y*next[0];
+      },0))>1e-8);
+      return cells;
+    }).filter(cells=>cells.length);
+    const design=line?lineDesign(sequenceIndex):null;
+    const directions=design?.directions.slice(0,design.count)??[];
+    const families=directions.map(direction=>lineFamily(design,direction));
+    let anchor=null,best=Infinity;
+    if(line) for(const cell of clippedGroups.flat()){
+      const distance=Math.hypot(cell.x-width/2,cell.y-height/2);
+      if(distance<best){anchor=cell;best=distance}
+    }
+    const axes=directions.map(()=>new Map());
+    const grid=clippedGroups.flatMap((cells,group)=>{
+      const style=line?"":String(layer+1);
+      // Keep the original indexing so deleting a grain does not shift the surrounding patterns.
+      return cells.filter(c=>!deletedGrains[program].has(cellEditKey(c))).map(c=>{
+        const q=c.q-(anchor?.q??0),r=c.r-(anchor?.r??0);
+        const keys=directions.map(direction=>Grain3D.lineIndex(direction,q,r));
+        const family=directions.length===2?Grain3D.weaveFamily(...directions,q,r):0;
+        const baseAngle=line?lineAngle(families[family],keys[family]):face?faceAngles[layer]:pointUnits[layer][c.slot];
+        const angle=point&&customEditing()?angleOverrides.get(c.id)??baseAngle:baseAngle;
+        const grain={...c,style,group:group+1,cycle:1,slot:slots[c.slot],baseAngle,angle,
+          color:cellColors[program].get(c.id),layer:layer+1,letter,sequence:sequenceIndex+1,keys,family};
+        if(line) grain.lineKey=family+":"+keys[family];
+        keys.forEach((key,i)=>{
+          if(!axes[i].has(key)) axes[i].set(key,[]);
+          axes[i].get(key).push(grain);
+        });
+        return grain;
+      });
+    });
+    if(line){
+      const center=grid.find(cell=>cell.id===anchor?.id);
+      lineGeometry.push({ axes, center, centerGuide:{cells:[...new Set(axes.flatMap(axis=>axis.get(0)??[]))],anchor:center} });
+    }
+    return grid;
+  });
+  return {program,width,height,edge,layers,layouts,grids,lineGeometry,merge:mergeGrains,connectBoundaries,solidGeometry:true};
+}
+
+const coords=points=>points.map(p=>p.map(round).join(",")).join(" ");
+
+const grainPaint=({angle,color})=>angle+(color?"-"+color.slice(1):"");
+function fillDefs(prefix,spacing,cells){
+  const entries=new Map(cells.map(cell=>[grainPaint(cell),cell]));
+  return [...entries].map(([key,{angle,color}])=>{
+    const defaultColor=palette[angle]??palette[90];
+    const ink=color&&parseInt(color.slice(1,3),16)+parseInt(color.slice(3,5),16)+parseInt(color.slice(5,7),16)<330?"#fff6e8":defaultColor.line;
+    return '<pattern id="'+prefix+key+'" width="'+spacing+'" height="'+spacing+'" patternUnits="userSpaceOnUse" patternTransform="rotate('+(-angle)+')"><rect width="'+spacing+'" height="'+spacing+'" fill="'+(color??defaultColor.fill)+'"/><path d="M 0 0 H '+spacing+'" stroke="'+ink+'" stroke-width="'+round(spacing*.14)+'" opacity=".65"/></pattern>';
+  }).join("");
+}
+
+function face(c,prefix,stroke){
+  const name=c.style?(program==="point"?"Layer ":"Pattern ")+c.style+" · Position "+c.slot:"Column cell";
+  const outline=palette[c.angle]??palette[90];
+  return '<polygon points="'+coords(c.points)+'" fill="url(#'+prefix+grainPaint(c)+')" stroke="'+outline.line+'" stroke-linejoin="round" stroke-width="'+stroke+'"><title>'+name+' · '+c.angle+'°</title></polygon>';
+}
+
+function findCenterUnit(grid){
+  if(centerGrid===grid) return centerUnit;
+  centerGrid=grid;
+  const groups=new Map();
+  for(const cell of grid){
+    if(!groups.has(cell.group)) groups.set(cell.group,[]);
+    groups.get(cell.group).push(cell);
+  }
+  let closest=[],distance=Infinity;
+  for(const cells of groups.values()){
+    const centerX=cells.reduce((sum,cell)=>sum+cell.x,0)/cells.length;
+    const centerY=cells.reduce((sum,cell)=>sum+cell.y,0)/cells.length;
+    const next=Math.hypot(centerX-model.width/2,centerY-model.height/2);
+    if(cells.length>closest.length||(cells.length===closest.length&&next<distance)){
+      closest=cells;
+      distance=next;
+    }
+  }
+  return centerUnit=closest;
+}
+
+function showUnit(layer,cell){
+  const point=program==="point";
+  const picker=$("unitPicker");
+  const count=model.grids.length;
+  if(picker.options.length!==count){
+    picker.replaceChildren(...Array.from({length:count},(_,i)=>new Option("Layer "+(i+1),i)));
+  }
+  picker.value=layer;
+  const unit=findCenterUnit(model.grids[layer]);
+  const angles=point?[...pointUnits[layer]]:slots.map(()=>faceAngles[layer]);
+  for(const grain of unit) angles[slots.indexOf(grain.slot)]=grain.angle;
+  patternControls.forEach((input,i)=>{
+    setAngleControl(input,angles[i],point?undefined:layer);
+    input.disabled=!unit.some(grain=>grain.slot===slots[i]);
+  });
+  const centers=[[0,0],[root3,0],[root3/2,1.5]];
+  $("unitLabel").textContent="Layer "+(layer+1)+(unit.length?" · Center unit":" · No grains");
+  $("unit").setAttribute("viewBox","-1.05 -1.12 3.84 3.78");
+  const miniature=angles.map((angle,i)=>({angle,color:unit.find(item=>item.slot===slots[i])?.color}));
+  $("unit").innerHTML='<defs>'+fillDefs("mini-",.23,miniature)+'</defs>'+centers.map(([x,y],i)=>{
+    const grain=unit.find(item=>item.slot===slots[i]);
+    const active=Boolean(grain&&grain.id===cell?.id);
+    const points=polygon(x,y,1);
+    return '<g class="unit-position" role="button" tabindex="'+(grain?0:-1)+'" aria-label="Unit position '+slots[i]+
+      '" aria-pressed="'+active+'" aria-disabled="'+!grain+'" data-slot="'+i+'">'+
+      face({points,...miniature[i],style:layer+1,slot:slots[i]},"mini-",.035)+
+      (active?'<polygon points="'+coords(points)+'" fill="#34736c" fill-opacity=".38" stroke="#24645e" stroke-width=".07"/>':"")+
+      '<text x="'+x+'" y="'+(y+.1)+'" text-anchor="middle" font-weight="700" font-size=".3" paint-order="stroke" stroke="#fff6e8" stroke-width=".045" fill="#34271d">'+slots[i]+'</text></g>';
+  }).join("");
+}
+
+function editUnit(slot,angle,index){
+  if(program==="face"){
+    if(findFaceAngleConflict(index,angle)!==-1){render();return}
+    faceAngles[index]=angle;
+    faceAngles=distinctFaceAngles(faceAngles);
+  }
+  else pointUnits[index][slot]=angle;
+  update();
+}
+
+function editGrainAngle(cell,angle){
+  if(angle===cell.baseAngle) angleOverrides.delete(cell.id);
+  else angleOverrides.set(cell.id,angle);
+  update();
+}
+
+function chooseUnitPosition(slot){
+  if(!model||program==="line") return;
+  const chosen=findCenterUnit(model.grids[+$("layer").value]).find(cell=>cell.slot===slots[slot]);
+  if(chosen) selectCell(chosen);
+}
+
+function render(){
+  if(model?.program!==program) return;
+  const current=+$("layer").value||0;
+  const {grids,layers,layouts}=model;
+  const cell=getSelectedCell(current);
+  selectedCellId=cell?.id??null;
+  const canUndo=deletedGrains[program].size>0;
+  $("cellTools").hidden=mode!=="three"||(!cell&&!canUndo);
+  $("cellInfo").hidden=$("clearCell").hidden=$("deleteCell").hidden=!cell;
+  $("cellAngleControl").hidden=!cell;
+  const angleLabel=program==="face"?"Layer angle":program==="line"?"Line angle":"Cell angle";
+  $("cellAngleControl").firstChild.textContent=angleLabel+" ";
+  $("cellAngle").setAttribute("aria-label",angleLabel);
+  $("undoDelete").hidden=!canUndo;
+  $("grainColor").disabled=!cell;
+  $("grainColor").value=cell?.color??swatches.Orange;
+  $("colorSwatches").querySelectorAll("button").forEach(button=>{
+    button.disabled=!cell;
+    button.setAttribute("aria-pressed",Boolean(cell&&button.dataset.color===(cell.color??swatches.Orange)));
+  });
+  if(cell){
+    $("cellInfo").textContent="Layer "+cell.layer+" · "+cell.group+cell.slot;
+    setAngleControl($("cellAngle"),cell.angle,program==="face"?current:undefined);
+    $("deleteCell").setAttribute("aria-label",program==="face"?"Delete selected grain from all layers":"Delete selected grain");
+    $("deleteCell").title=program==="face"?"Delete this grain from the shared layer template":"Delete this grain from the selected layer";
+  }
+  const guide=program==="line"?showLineEditor(current):null;
+  if(program!=="line") { showUnit(current,cell); showLayerRows(); }
+  const sequenceLabel=program==="face"?faceAngles[current]+"° layer":(program==="line"?"Line template ":"Layer unit ")+(layers[current]+1);
+  $("stats").textContent="Layer "+(current+1)+" of "+grids.length+" · "+sequenceLabel+" · Stack "+layouts[current]+" · "+grids[current].length+" cells";
+  updateVolume();
+  if(mode==="three") renderThree(current,cell??guide);
+  if(mode!=="three"||$("interactive").dataset.status==="error") renderSvg(zoom,pan);
+}
+
+function getSelectedCell(layer=+$("layer").value){
+  return selectedCellId===null?null:model?.grids[layer]?.find(cell=>cell.id===selectedCellId)??null;
+}
+
+function showLayerRows(){
+  const point=program==="point";
+  const target=$(point?"pointLayerRows":"faceLayerRows");
+  if(+target.dataset.count!==model.layers.length){
+    target.dataset.count=model.layers.length;
+    target.innerHTML=model.layers.map((_,layer)=>'<div class="layer-editor-row '+(point?'':'face-layer-row')+'">'+
+      '<button type="button" data-show-layer="'+layer+'">Layer '+(layer+1)+'</button>'+ (point?slots:["angle"]).map((slot,i)=>
+        angleControl('data-layer-angle="'+layer+'" data-position="'+i+'" aria-label="Layer '+(layer+1)+' '+(point?'position ':'')+slot+'"')).join('')+'</div>').join('');
+  }
+  target.querySelectorAll("select").forEach(input=>{
+    const layer=+input.dataset.layerAngle;
+    setAngleControl(input,point?pointUnits[layer][input.dataset.position]:faceAngles[layer],point?undefined:layer);
+  });
+}
+
+function showLineEditor(layer){
+  const design=lineDesign(model.layers[layer]);
+  const {axes,center,centerGuide}=model.lineGeometry[layer];
+  $("singleLine").setAttribute("aria-pressed",design.count===1);
+  $("doubleLine").setAttribute("aria-pressed",design.count===2);
+  const directions=design.directions.slice(0,design.count);
+  const key=JSON.stringify([layer,design,selectedLines,axes.map(axis=>[...axis.keys()])]);
+  if(lineEditorKey!==key){
+    lineEditorKey=key;
+    $("lineFamilies").innerHTML=directions.map((direction,index)=>{
+      const family=lineFamily(design,direction);
+      const select=(field,options,label)=>'<label>'+label+'<select aria-label="'+label+'" data-family="'+index+'" data-field="'+field+'">'+options+'</select></label>';
+      const choice=(value,text,selected,disabled=false)=>'<option value="'+value+'"'+(selected?' selected':'')+(disabled?' disabled':'')+'>'+text+'</option>';
+      const directionOptions=Object.keys(Grain3D.lineDirections).map(value=>choice(value,value+'°',+value===direction,directions.includes(+value)&&+value!==direction)).join('');
+      const modeOptions=choice('repeat','Repeat lines',family.mode==='repeat')+choice('custom','Custom per line',family.mode==='custom');
+      const keys=[...axes[index].keys()].sort((a,b)=>a-b);
+      if(!axes[index].has(selectedLines[index])) selectedLines[index]=keys.includes(0)?0:keys[0];
+      const number=index+1;
+      const repeat=family.mode==='repeat';
+      const setting=repeat
+        ?select('length',Array.from({length:24},(_,i)=>choice(i+1,i+1,family.repeat.length===i+1)).join(''),'Lines per cycle')+
+          '<div class="line-angles">'+family.repeat.map((_,position)=>'<label>Cycle '+(position+1)+angleControl('aria-label="Cycle '+(position+1)+'" data-family="'+index+'" data-field="cycle-angle" data-position="'+position+'"')+'</label>').join('')+'</div>'
+        :keys.length?select('line',keys.map(value=>choice(value,value===0?'Center line':'Line '+(value>0?'+':'')+value,value===selectedLines[index])).join(''),'Line')+
+          '<label class="spaced">Line angle'+angleControl('aria-label="Line angle" data-family="'+index+'" data-field="line-angle"')+'</label>':'<p class="sub">No lines on this layer.</p>';
+      return '<fieldset class="line-family"><legend>Strand '+number+'</legend><div class="grid">'+select('direction',directionOptions,design.count===1?'Direction':'Direction '+number)+select('mode',modeOptions,'Line layout')+'</div>'+setting+'</fieldset>';
+    }).join("");
+    $("lineFamilies").querySelectorAll("[data-angle-control]").forEach(input=>{
+      const axis=+input.dataset.family;
+      const family=lineFamily(design,directions[axis]);
+      setAngleControl(input,input.dataset.field==="cycle-angle"?family.repeat[input.dataset.position]:lineAngle(family,selectedLines[axis]));
+    });
+  }
+  if(guideAxis===null||!axes[guideAxis]||selectedLines[guideAxis]===0) return centerGuide;
+  const cells=axes[guideAxis].get(selectedLines[guideAxis])??[];
+  return {cells:[...new Set([...centerGuide.cells,...cells])],anchor:center};
+}
+
+function renderThree(layer,cell){
+  const style=$("renderStyle").value;
+  const printing=style!=="solid";
+  $("strandControl").hidden=$("printKey").hidden=!printing;
+  $("printNote").hidden=$("mergeNote").hidden=true;
+  $("gapLegend").hidden=true;
+  $("printError").hidden=true;
+  if(!printing){
+    preview.update(model,layer,null,false,cell);
+    return;
+  }
+  try{
+    const plan=getPrintPlan();
+    const {tracks,gaps,matchingEdges,joinedStrokes}=plan.layers[layer];
+    $("gapLegend").hidden=!gaps.length;
+    if(model.program==="line"){
+      const boundaryState=model.connectBoundaries?"Overlap between lines":"Open seams between lines";
+      const mergeState=model.merge?" · Merge enabled":"";
+      $("mergeNote").textContent=boundaryState+mergeState+" · "+joinedStrokes+" continuous strokes";
+      $("mergeNote").hidden=false;
+    }else if(model.merge){
+      $("mergeNote").textContent=joinedStrokes
+        ?joinedStrokes+" continuous strokes · "+matchingEdges+" matching edges"
+        :matchingEdges
+          ?"No strands can join across these matching edges."
+          :"No adjacent grains with matching angles and printable strands.";
+      $("mergeNote").hidden=false;
+    }else{
+      $("printNote").textContent=tracks.length+" strokes · "+round(plan.height)+" mm layer · "+(model.connectBoundaries?"Bonded grain boundaries":"Open grain boundaries");
+      $("printNote").hidden=false;
+    }
+    let geometry=phasePreview;
+    if(geometry&&style==="layer") geometry={...geometry,phases:{...geometry.phases,
+      layerOnly:true,phaseA:phaseResult.layerA[layer],phaseB:phaseResult.layerB?.[layer]}};
+    preview.update(model,layer,geometry,style==="layer"&&!geometry,cell);
+  }catch(error){
+    preview.update(model,layer,null,false,cell);
+    $("printError").textContent=error.message;
+    $("printError").hidden=false;
+  }
+}
+
+function getRoadSpacing(){
+  const input=$("rodSpacing");
+  const width=$("strandWidth").valueAsNumber;
+  const maximum=Math.max(width,2*model.edge);
+  input.min=width;
+  input.max=maximum;
+  $("spacingHint").textContent="Center-to-center range: "+round(width)+"–"+round(maximum)+" mm. Blank uses automatic spacing.";
+  if(!input.value&&!input.validity.badInput) return undefined;
+  if(!input.checkValidity()) throw Error("Set rod center spacing within the displayed range.");
+  return input.valueAsNumber;
+}
+
+function getPrintPlan(){
+  const diameter=$("strandWidth").valueAsNumber;
+  if(!Number.isFinite(diameter)||diameter<0.01) throw Error("Enter a strand diameter of at least 0.01 mm.");
+  const spacing=getRoadSpacing();
+  if(plannedModel!==model||plannedWidth!==diameter||plannedSpacing!==spacing){
+    printPlan=Grain3D.planPrint(model,diameter,spacing);
+    plannedSpacing=spacing;
+    plannedModel=model;
+    plannedWidth=diameter;
+  }
+  if(!printPlan) throw Error("Too many print paths. Increase the strand diameter or reduce the sample size.");
+  return printPlan;
+}
+
+function selectCell(cell){
+  const id=cell?.id??null;
+  if(id===selectedCellId) return;
+  selectedCellId=id;
+  if(cell) $("layer").value=cell.layer-1;
+  if(program==="line"&&cell) selectedLines=cell.keys.slice();
+  render();
+}
+
+function renderSvg(viewZoom,viewPan){
+  const {width,height,edge,grids}=model;
+  const current=+$("layer").value||0;
+  const thickness=edge*.49,step=thickness;
+  const matrix=[.91,.24,-.41,.63];
+  const project=([x,y],z=0)=>[matrix[0]*x+matrix[2]*y,matrix[1]*x+matrix[3]*y+z];
+  const corners=[[0,0],[width,0],[width,height],[0,height]];
+  const plane=corners.map(p=>project(p));
+  const margin=Math.max(width,height)*.062;
+  const minX=Math.min(...plane.map(p=>p[0]))-margin,minY=-margin;
+  const w=Math.max(...plane.map(p=>p[0]))-minX+margin;
+  const h=Math.max(...plane.map(p=>p[1]))+2*margin+grids.length*step;
+  viewer.setAttribute("viewBox",[minX+(w-w/viewZoom)/2+viewPan[0],minY+(h-h/viewZoom)/2+viewPan[1],w/viewZoom,h/viewZoom].join(" "));
+  const indices=grids.map((_,i)=>i).reverse();
+  const stroke=round(edge*.024);
+  const shadow='<defs><filter id="depth-shadow" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="'+round(edge*.55)+'"/></filter></defs><polygon points="'+coords(corners.map(p=>project(p,grids.length*step+edge*.3)))+'" fill="#6f4a34" opacity=".20" filter="url(#depth-shadow)"/>';
+  viewer.innerHTML='<defs>'+fillDefs("face-",round(edge*.21),grids.flat())+'</defs>'+shadow+
+    indices.map(i=>{
+      const z=i*step;
+      const cells=grids[i];
+      // Coplanar top faces are followed by the next layer. Only forward-facing walls are visible.
+      const walls=cells.map(c=>c.points.map((a,k)=>{
+        const b=c.points[(k+1)%c.points.length];
+        const u=project(a,z),v=project(b,z);
+        if(v[0]>=u[0]-1e-8) return "";
+        const color=palette[c.angle]??palette[90];
+        return '<polygon points="'+coords([u,v,project(b,z+thickness),project(a,z+thickness)])+'" fill="'+(c.color??(v[1]>u[1]?color.wall:color.shade))+'" stroke="'+color.shade+'" stroke-width="'+stroke+'"/>';
+      }).join("")).join("");
+      const selected=i===current?getSelectedCell(current):null;
+      const highlight=selected?'<polygon class="svg-selection" points="'+coords(selected.points)+
+        '" fill="#34736c" fill-opacity=".38" stroke="#24645e" stroke-width="'+stroke*2+'"/>':"";
+      return '<g opacity="'+(i<current?.19:1)+'">'+walls+
+        '<g transform="matrix('+matrix.join(" ")+' 0 '+z+')">'+cells.map(c=>face(c,"face-",stroke)).join("")+highlight+'</g></g>';
+    }).join("");
+}
+
+function update(preferredLayer=$("layer").value){
+  if(updateFrame!==null) cancelAnimationFrame(updateFrame);
+  updateFrame=null;
+  const total=+$("totalLayers").value;
+  const repeated=arrangements.point==="cycle";
+  $("sequenceNote").textContent=repeated
+    ?"Each numbered layer repeats its own unit vertically and in both diagonal directions."
+    :"Edit individual grains on each layer. Angles can differ from one unit to the next.";
+  $("stackNote").textContent=preset?"Repeat "+preset+" through all "+(total||"—")+" layers.":stackMode==="cycle"?"Enter "+(+$("stackCount").value||"—")+" letters to repeat.":"Enter "+(total||"—")+" letters, one per layer.";
+  try{
+    const next=build();
+    const old=+preferredLayer||0;
+    model=next;
+    const layerOptions=model.layers.map((_,i)=>'<option value="'+i+'">Layer '+(i+1)+'</option>').join("");
+    $("layer").innerHTML=layerOptions;
+    $("layer").value=Math.min(old,model.layers.length-1);
+    $("error").hidden=true;
+    setExportAvailability(true);
+    render();
+  }catch(err){
+    $("error").hidden=false;
+    $("error").textContent=err.message;
+    setExportAvailability(false);
+    invalidateVolume(err.message);
+  }
+}
+
+function setExportAvailability(valid){
+  $("csv").disabled=$("svg").disabled=!valid;
+  $("export-stl").disabled=$("export-3mf").disabled=$("export-gcode").disabled=!valid||!globalThis.Grain3D;
+}
+
+function save(filename,data,type){
+  const link=document.createElement("a");
+  const url=URL.createObjectURL(new Blob([data],{type}));
+  link.href=url;link.download=filename;link.click();
+  $("exportMenu").open=false;
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+$("controls").addEventListener("submit",e=>e.preventDefault());
+function scheduleUpdate(){
+  if($("angleDialog").open){angleUpdatePending=true;return}
+  if(updateFrame===null) updateFrame=requestAnimationFrame(()=>update());
+}
+$("totalLayers").addEventListener("input",scheduleUpdate);
+$("controls").addEventListener("input",event=>{
+  if(event.target.closest("[data-angle-control], #unitPicker, #lineFamilies, #phaseControls, #enablePhase, #structureExample, #rodSpacing")||event.target.id==="totalLayers") return;
+  scheduleUpdate();
+});
+document.addEventListener("change",event=>{
+  const input=event.target;
+  if(!input.matches?.("[data-angle-control]")||input.value!=="custom") return;
+  event.stopImmediatePropagation();
+  if(updateFrame!==null){
+    cancelAnimationFrame(updateFrame);
+    updateFrame=null;
+    angleUpdatePending=true;
+  }
+  const angle=+input.dataset.angle;
+  setAngleControl(input,angle,+input.dataset.faceLayer);
+  pendingAngle=input;
+  $("angleRange").value=angle;
+  $("angleNumber").value=angle;
+  showAngleError("");
+  $("angleDialog").showModal();
+  $("angleNumber").select();
+},true);
+function showAngleError(message){
+  $("angleError").textContent=message;
+  $("angleError").hidden=!message;
+  $("angleNumber").setAttribute("aria-invalid",Boolean(message));
+}
+function validateAngleInput(){
+  const value=$("angleNumber").valueAsNumber;
+  showAngleError(validAngle(value)?"":"Enter an angle between 0° and 180°.");
+  return value;
+}
+$("angleNumber").oninput=()=>{
+  const value=validateAngleInput();
+  if(validAngle(value)) $("angleRange").value=value;
+};
+$("angleRange").oninput=event=>{
+  const value=+event.target.valueAsNumber.toFixed(1);
+  $("angleNumber").value=event.target.value=value;
+  showAngleError("");
+};
+$("cancelAngle").onclick=()=>$("angleDialog").close();
+$("angleDialog").addEventListener("close",()=>{
+  pendingAngle=null;
+  if(angleUpdatePending){angleUpdatePending=false;scheduleUpdate()}
+});
+$("angleForm").onsubmit=event=>{
+  event.preventDefault();
+  const input=pendingAngle;
+  const value=validateAngleInput();
+  if(!validAngle(value)){$("angleNumber").focus();return}
+  const layer=+input?.dataset.faceLayer;
+  const conflict=findFaceAngleConflict(layer,value);
+  if(conflict!==-1){
+    showAngleError("Layer "+(conflict+1)+" already uses this orientation. Choose a different angle.");
+    $("angleNumber").focus();
+    return;
+  }
+  $("angleDialog").close();
+  if(!input?.isConnected) return;
+  angleUpdatePending=false;
+  setAngleControl(input,value,layer);
+  input.dispatchEvent(new Event("change",{bubbles:true}));
+};
+function togglePanel(collapsed){
+  $("controls").dataset.collapsed=String(collapsed);
+  $("togglePanel").setAttribute("aria-expanded",!collapsed);
+  $("togglePanel").textContent=collapsed?"Show":"Hide";
+}
+function toggleParameterPanel(){
+  togglePanel($("controls").dataset.collapsed!=="true");
+}
+$("togglePanel").onclick=toggleParameterPanel;
+$("togglePanel").addEventListener("touchend",event=>{
+  if(event.touches.length||event.changedTouches.length!==1) return;
+  const touch=event.changedTouches[0];
+  if(!event.currentTarget.contains(document.elementFromPoint(touch.clientX,touch.clientY))) return;
+  event.preventDefault();
+  toggleParameterPanel();
+},{passive:false});
+togglePanel(matchMedia("(max-width: 850px)").matches);
+$("unitPicker").onchange=()=>{
+  selectedCellId=null;
+  $("layer").value=$("unitPicker").value;
+  render();
+};
+patternControls.forEach((input,slot)=>input.onchange=()=>{
+  const cell=findCenterUnit(model.grids[+$("layer").value]).find(grain=>grain.slot===slots[slot]);
+  if(!cell) return;
+  if(customEditing()) editGrainAngle(cell,+input.value);
+  else editUnit(slot,+input.value,+cell.style-1);
+});
+for(const id of ["pointLayerRows","faceLayerRows"]){
+  $(id).addEventListener("change",event=>{
+    const input=event.target;
+    if(input.dataset.layerAngle===undefined) return;
+    editUnit(+input.dataset.position,+input.value,+input.dataset.layerAngle);
+  });
+  $(id).addEventListener("click",event=>{
+    const button=event.target.closest("[data-show-layer]");
+    if(!button) return;
+    $("layer").value=button.dataset.showLayer;
+    selectCell(null);
+    render();
+  });
+}
+function colorSelected(value){
+  const cell=getSelectedCell();
+  if(!cell||!/^#[0-9a-f]{6}$/i.test(value)) return;
+  cellColors[program].set(cell.id,value.toLowerCase());
+  update();
+}
+$("colorSwatches").onclick=event=>{
+  const button=event.target.closest("[data-color]");
+  if(button) colorSelected(button.dataset.color);
+};
+$("grainColor").onchange=event=>colorSelected(event.target.value);
+$("mergeGrains").onclick=()=>{
+  mergeGrains=!mergeGrains;
+  $("mergeGrains").setAttribute("aria-pressed",mergeGrains);
+  if($("renderStyle").value==="solid") $("renderStyle").value="layer";
+  update();
+};
+$("connectBoundaries").onclick=()=>{
+  connectBoundaries=!connectBoundaries;
+  $("connectBoundaries").setAttribute("aria-pressed",connectBoundaries);
+  if($("renderStyle").value==="solid") $("renderStyle").value="layer";
+  update();
+};
+$("unit").addEventListener("click",event=>{
+  const button=event.target.closest("[data-slot]");
+  if(button) chooseUnitPosition(+button.dataset.slot);
+});
+$("unit").addEventListener("keydown",event=>{
+  const button=event.target.closest("[data-slot]");
+  if(!button||button.getAttribute("aria-disabled")==="true"||!["Enter"," "].includes(event.key)) return;
+  event.preventDefault();
+  chooseUnitPosition(+button.dataset.slot);
+  $("unit").querySelector('[data-slot="'+button.dataset.slot+'"]')?.focus();
+});
+const directory=Array.from(document.querySelectorAll(".contents [role=tab]"));
+function switchPanel(active){
+  for(const tab of directory){
+    const selected=tab===active;
+    tab.setAttribute("aria-selected",selected);
+    tab.tabIndex=selected?0:-1;
+    $(tab.getAttribute("aria-controls")).hidden=!selected;
+  }
+}
+directory.forEach((tab,index)=>{
+  tab.onclick=()=>switchPanel(tab);
+  tab.addEventListener("keydown",event=>{
+    const next={ArrowLeft:(index+directory.length-1)%directory.length,ArrowRight:(index+1)%directory.length,Home:0,End:directory.length-1}[event.key];
+    if(next===undefined)return;
+    event.preventDefault();
+    switchPanel(directory[next]);
+    directory[next].focus({preventScroll:true});
+  });
+});
+let savedDesign,pendingProgram,pendingProject;
+const sharedFields=["width","height","edge","strandWidth"];
+function captureDesign(){
+  return {
+    dimensions:Object.fromEntries([...sharedFields,"rodSpacing"].map(id=>[id,$(id).value])),
+    phase:{ enabled:$("enablePhase").checked, first:$("phaseFirst").value, last:$("phaseLast").value, color:$("phaseColor").value },
+    total:$("totalLayers").value,stackMode,preset,stackCount:$("stackCount").value,
+    stacks:{...stacks,...(!preset?{[stackMode]:$("stackOrder").value}:{})},
+    arrangement:arrangements[program],deleted:[...deletedGrains[program]],colors:[...cellColors[program]],merge:mergeGrains,connectBoundaries,
+    ...(program==="point"?{units:pointUnits.map(unit=>[...unit]),angles:[...angleOverrides]}:{}),
+    ...(program==="face"?{faceAngles:[...faceAngles]}:{}),
+    ...(program==="line"?{lineMode,lineCount:$("lineCount").value,
+      lineDesigns:[...lineDesigns]}:{})
+  };
+}
+function restoreDesign(design,shared){
+  if(shared){
+    for(const id of sharedFields) $(id).value=design.dimensions[id];
+    restoreMaterials(design);
+    mergeGrains=design.merge??false;
+    connectBoundaries=design.connectBoundaries??true;
+    $("connectBoundaries").setAttribute("aria-pressed",connectBoundaries);
+    $("mergeGrains").setAttribute("aria-pressed",mergeGrains);
+  }
+  $("totalLayers").value=design.total;
+  $("stackCount").value=design.stackCount;
+  for(const kind of ["direct","cycle"]) stacks[kind]=design.stacks[kind];
+  stackMode=design.stackMode;
+  preset=design.preset;
+  if(program==="point") arrangements.point=design.arrangement??"custom";
+  deletedGrains[program]=new Set(design.deleted);
+  cellColors[program]=new Map(design.colors);
+  if(program==="point"){
+    for(let i=0;i<pointUnits.length;i++) pointUnits[i]=[...(design.units?.[i]??defaultUnits[i%3])];
+    angleOverrides.clear();
+    for(const [key,value] of design.angles??[]) angleOverrides.set(key,value);
+  }
+  if(program==="face") faceAngles=distinctFaceAngles(design.faceAngles);
+  if(program==="line"){
+    lineMode=design.lineMode??"direct";
+    $("lineCount").value=design.lineCount??"3";
+    lineDesigns=new Map(structuredClone(design.lineDesigns??[]));
+    syncLineControls();
+  }
+  syncStackControls();
+  syncArrangement();
+}
+function saveProject(){
+  const design=captureDesign();
+  const modes=Object.fromEntries([...programSettings].filter(([name])=>name!==program).map(([name,state])=>[name,state.design]));
+  save("grain-workbench-project.json",JSON.stringify({version:1,program,design,modes},null,2),"application/json");
+  savedDesign=design;
+}
+function isDirty(){
+  return JSON.stringify(captureDesign())!==JSON.stringify(savedDesign);
+}
+function checkProject(file){
+  const names=["point","line","face"];
+  const strings=(object,keys)=>keys.every(key=>typeof object?.[key]==="string");
+  const pairs=(list,check)=>Array.isArray(list)&&list.every(row=>Array.isArray(row)&&row.length===2&&typeof row[0]==="string"&&check(row[1]));
+  const mode=value=>["direct","cycle"].includes(value);
+  const direction=value=>Number.isInteger(value)&&Object.hasOwn(Grain3D.lineDirections,value);
+  const validFamily=family=>["custom","repeat"].includes(family?.mode)&&Array.isArray(family.repeat)&&
+    family.repeat.length>0&&family.repeat.length<=24&&family.repeat.every(validAngle)&&family.edits&&
+    Object.entries(family.edits).every(([key,angle])=>/^-?\d+$/.test(key)&&validAngle(angle));
+  const validLine=line=>[1,2].includes(line?.count)&&Array.isArray(line.directions)&&line.directions.length===2&&
+    line.directions.every(direction)&&line.directions[0]!==line.directions[1]&&line.families&&
+    Object.entries(line.families).every(([key,family])=>direction(+key)&&validFamily(family));
+  const validDesign=(name,design)=>{
+    if(!strings(design,["total","stackCount"])||!strings(design.dimensions,sharedFields)||!strings(design.stacks,["direct","cycle"])||
+      (design.dimensions.rodSpacing!==undefined&&typeof design.dimensions.rodSpacing!=="string")||
+      (design.phase!==undefined&&(!strings(design.phase,["first","last","color"])||
+        typeof design.phase.enabled!=="boolean"||!/^#[0-9a-f]{6}$/i.test(design.phase.color)))||
+      !mode(design.stackMode)||!["","ααα","αβγ"].includes(design.preset)||
+      !Array.isArray(design.deleted)||!design.deleted.every(key=>typeof key==="string")||
+      (design.merge!==undefined&&typeof design.merge!=="boolean")||
+      (design.connectBoundaries!==undefined&&typeof design.connectBoundaries!=="boolean")||
+      (design.colors!==undefined&&!pairs(design.colors,value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value)))) return false;
+    if(name==="line") return mode(design.lineMode)&&strings(design,["lineCount"])&&(design.lineDesigns===undefined||
+      Array.isArray(design.lineDesigns)&&design.lineDesigns.every(entry=>Array.isArray(entry)&&Number.isInteger(entry[0])&&entry[0]>=0&&entry[0]<24&&validLine(entry[1])));
+    if(name==="face") return design.faceAngles===undefined||Array.isArray(design.faceAngles)&&design.faceAngles.length===24&&design.faceAngles.every(validAngle);
+    return ["custom","cycle"].includes(design.arrangement)&&pairs(design.angles,validAngle)&&Array.isArray(design.units)&&
+      design.units.length===24&&design.units.every(unit=>Array.isArray(unit)&&unit.length===3&&unit.every(validAngle));
+  };
+  if(file?.version!==1||!names.includes(file.program)||!validDesign(file.program,file.design)||
+    names.some(name=>file.modes?.[name]!==undefined&&!validDesign(name,file.modes[name]))) throw Error("Choose a valid Grain Workbench project.");
+  return file;
+}
+const exampleProjects=new WeakMap();
+let priorCustomProject;
+function openProject(file){
+  programSettings.clear();
+  for(const name of ["point","line","face"]){
+    if(name!==file.program&&file.modes?.[name]) programSettings.set(name,{...defaultProgramSettings,design:file.modes[name]});
+  }
+  for(const id of sharedFields) $(id).value=file.design.dimensions[id];
+  restoreMaterials(file.design);
+  mergeGrains=file.design.merge??false;
+  connectBoundaries=file.design.connectBoundaries??true;
+  $("connectBoundaries").setAttribute("aria-pressed",connectBoundaries);
+  $("mergeGrains").setAttribute("aria-pressed",mergeGrains);
+  activateProgram(file.program,{...defaultProgramSettings,design:file.design,panel:"tab-geometry"});
+  const example=exampleProjects.get(file);
+  priorCustomProject=example?.prior;
+  $("structureExample").value=example?.choice??"";
+  $("structureExample").onchange?.();
+
+}
+function requestProgramSwitch(next){
+  if(next===program) return;
+  if(!isDirty()) switchProgram(next);
+  else{
+    pendingProgram=next;
+    showDiscardDialog(false);
+  }
+}
+function showDiscardDialog(opening){
+  $("switchDescription").textContent=(opening?"Opening another project":"Switching modes")+
+    " will discard edits made since your last save. Save a project file to keep editing here.";
+  $("discardSwitch").textContent=opening?"Discard and open":"Discard and switch";
+  $("switchDialog").showModal();
+}
+$("saveAndStay").onclick=()=>{saveProject();$("switchDialog").close()};
+$("discardSwitch").onclick=()=>{
+  const next=pendingProgram;
+  const file=pendingProject;
+  $("switchDialog").close();
+  if(file) openProject(file);
+  else{
+    restoreDesign(savedDesign,true);
+    switchProgram(next);
+  }
+};
+$("switchDialog").addEventListener("close",()=>{pendingProgram=pendingProject=null});
+function switchProgram(next){
+  if(next===program) return;
+  programSettings.set(program,{
+    design:captureDesign(),layer:$("layer").value,
+    collapsed:$("controls").dataset.collapsed==="true",
+    panel:directory.find(tab=>tab.getAttribute("aria-selected")==="true").id
+  });
+  activateProgram(next,programSettings.get(next)??defaultProgramSettings);
+}
+function activateProgram(next,settings){
+  program=next;
+  restoreDesign(settings.design??defaultProgramSettings,false);
+  for(const entry of ["point","line","face"]){
+    $(entry+"Layout").hidden=$(entry+"Layout").disabled=entry!==next;
+  }
+  $("patternSettings").hidden=next==="line";
+  $("lineGeometry").hidden=next!=="line";
+  $("cellTools").hidden=true;
+  syncArrangement();
+  selectedCellId=null;
+  selectedLines=[0,0];guideAxis=null;lineEditorKey="";
+  for(const button of document.querySelectorAll("[data-program]")){
+    button.setAttribute("aria-pressed",button.dataset.program===next);
+  }
+  togglePanel(settings.collapsed??false);
+  switchPanel($(settings.design?settings.panel:next==="line"?"tab-geometry":settings.panel));
+  update(settings.layer);
+  savedDesign=captureDesign();
+}
+document.querySelectorAll("[data-program]").forEach(button=>{
+  button.onclick=()=>requestProgramSwitch(button.dataset.program);
+});
+function syncArrangement(){
+  for(const button of $("pointLayout").querySelectorAll("[data-arrangement]")){
+    button.setAttribute("aria-pressed",button.dataset.arrangement===arrangements.point);
+  }
+}
+document.querySelectorAll("[data-arrangement]").forEach(button=>{
+  button.onclick=()=>{
+    const next=button.dataset.arrangement;
+    if(next===arrangements[program]) return;
+    arrangements[program]=next;
+    selectedCellId=null;
+    syncArrangement();
+    update();
+  };
+});
+function syncStackControls(){
+  const cycling=Boolean(preset)||stackMode==="cycle";
+  $("stackDirect").setAttribute("aria-pressed",!cycling);
+  $("stackCycle").setAttribute("aria-pressed",cycling);
+  $("stackCountLabel").hidden=$("stackCount").disabled=!cycling||Boolean(preset);
+  $("stackControls").disabled=Boolean(preset);
+  $("stackControls").classList.toggle("locked",Boolean(preset));
+  $("stackOrder").value=preset?[...preset].join(" "):stacks[stackMode];
+  document.querySelectorAll("[data-preset]").forEach(item=>item.setAttribute("aria-pressed",item.dataset.preset===preset));
+}
+function selectStack(next){
+  stacks[stackMode]=$("stackOrder").value;
+  stackMode=next;
+  $("stackOrder").value=stacks[next];
+  syncStackControls();
+  update();
+}
+function syncLineControls(){
+  const cycling=lineMode==="cycle";
+  $("lineDirect").setAttribute("aria-pressed",!cycling);
+  $("lineRepeat").setAttribute("aria-pressed",cycling);
+  $("lineCountLabel").hidden=$("lineCount").disabled=!cycling;
+}
+function selectLine(next){
+  lineMode=next;
+  const cycling=next==="cycle";
+  syncLineControls();
+  if(cycling&&+$("lineCount").value>+$("totalLayers").value) $("lineCount").value=$("totalLayers").value;
+  update();
+}
+$("stackDirect").onclick=()=>selectStack("direct");
+$("stackCycle").onclick=()=>selectStack("cycle");
+$("lineDirect").onclick=()=>selectLine("direct");
+$("lineRepeat").onclick=()=>selectLine("cycle");
+function changeLine(edit){
+  if(model?.program!=="line") return;
+  const layer=model.layers[+$("layer").value];
+  const design=structuredClone(lineDesign(layer));
+  edit(design);
+  lineDesigns.set(layer,design);
+  update();
+}
+function changeFamily(design,index){
+  const direction=design.directions[index];
+  return design.families[direction]??=structuredClone(defaultFamily);
+}
+function chooseLineCount(count){
+  guideAxis=null;selectedLines=[0,0];selectedCellId=null;
+  changeLine(design=>{design.count=count});
+}
+$("singleLine").onclick=()=>chooseLineCount(1);
+$("doubleLine").onclick=()=>chooseLineCount(2);
+$("lineFamilies").addEventListener("change",event=>{
+  const input=event.target;
+  const field=input.dataset.field;
+  if(!field) return;
+  const axis=+input.dataset.family;
+  const value=+input.value;
+  guideAxis=field==="line"||field==="line-angle"?axis:null;
+  selectedCellId=null;
+  if(field==="line"){
+    selectedLines[axis]=value;
+    render();
+    return;
+  }
+  changeLine(design=>{
+    if(field==="direction"){
+      if(design.count===2&&design.directions[1-axis]===value) return;
+      if(design.directions[1-axis]===value) design.directions[1-axis]=design.directions[axis];
+      design.directions[axis]=value;
+      selectedLines[axis]=0;
+      return;
+    }
+    const family=changeFamily(design,axis);
+    if(field==="mode") family.mode=input.value;
+    if(field==="length") family.repeat=Array.from({length:value},(_,i)=>family.repeat[i]??angleDefaults[i%angleDefaults.length]);
+    if(field==="cycle-angle") family.repeat[+input.dataset.position]=value;
+    if(field==="line-angle") family.edits[selectedLines[axis]]=value;
+  });
+});
+document.querySelectorAll("[data-preset]").forEach(button=>button.onclick=()=>{
+  if(!preset) stacks[stackMode]=$("stackOrder").value;
+  preset=button.dataset.preset;
+  syncStackControls();
+  update();
+});
+$("renderStyle").onchange=render;
+$("clearCell").onclick=()=>selectCell(null);
+$("deleteCell").onclick=()=>{
+  const cell=getSelectedCell();
+  if(!cell||model.program!==program) return;
+  deletedGrains[program].add(cellEditKey(cell));
+  selectedCellId=null;
+  update();
+};
+$("undoDelete").onclick=()=>{
+  const deletions=deletedGrains[program];
+  if(!deletions.size) return;
+  deletions.delete([...deletions].at(-1));
+  update();
+};
+document.addEventListener("keydown",event=>{
+  if(event.key!=="Escape") return;
+  if($("exportMenu").open){
+    $("exportMenu").open=false;
+    $("exportMenu").querySelector("summary").focus();
+  }else if(mode==="three"&&selectedCellId!==null) selectCell(null);
+});
+$("cellAngle").onchange=()=>{
+  if(model?.program!==program) return;
+  const cell=getSelectedCell();
+  if(!cell) return;
+  const angle=+$("cellAngle").value;
+  if(!validAngle(angle)) return;
+  if(program==="line"){
+    changeLine(design=>{
+      const family=changeFamily(design,cell.family);
+      const key=cell.keys[cell.family];
+      if(family.mode==="custom") family.edits[key]=angle;
+      else family.repeat[positiveMod(key,family.repeat.length)]=angle;
+    });
+    return;
+  }
+  if(program==="face"){editUnit(0,angle,cell.layer-1);return}
+  if(!customEditing()){editUnit(slots.indexOf(cell.slot),angle,+cell.style-1);return}
+  editGrainAngle(cell,angle);
+};
+$("strandWidth").addEventListener("input",()=>{
+  if(printFrame===null) printFrame=requestAnimationFrame(()=>{printFrame=null;render()});
+});
+$("layer").onchange=()=>{guideAxis=null;selectedLines=[0,0];render()};
+function changeZoom(factor){
+  if(mode==="three") preview.zoom(factor);
+  else {zoom=Math.max(.7,Math.min(5,zoom*factor));render()}
+}
+$("plus").onclick=()=>changeZoom(1.25);
+$("minus").onclick=()=>changeZoom(.8);
+$("fit").onclick=()=>{
+  if(mode==="three") preview.reset();
+  else {zoom=1;pan=[0,0];render()}
+};
+viewer.addEventListener("wheel",e=>{e.preventDefault();changeZoom(e.deltaY<0?1.1:1/1.1)},{passive:false});
+viewer.addEventListener("pointerdown",e=>{
+  if(e.button!==0)return;
+  const inverse=viewer.getScreenCTM()?.inverse();
+  if(!inverse)return;
+  drag={x:e.clientX,y:e.clientY,inverse};
+  viewer.setPointerCapture(e.pointerId);
+});
+viewer.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  pan[0]-=(e.clientX-drag.x)*drag.inverse.a;pan[1]-=(e.clientY-drag.y)*drag.inverse.d;
+  drag.x=e.clientX;drag.y=e.clientY;render();
+});
+viewer.addEventListener("lostpointercapture",()=>drag=null);
+$("svg").onclick=()=>{
+  if(updateFrame!==null) update();
+  if($("svg").disabled) return;
+  renderSvg(1,[0,0]);
+  const snapshot=viewer.cloneNode(true);
+  snapshot.querySelector(".svg-selection")?.remove();
+  snapshot.removeAttribute("hidden");
+  const vb=viewer.viewBox.baseVal;
+  snapshot.setAttribute("width","1400");
+  snapshot.setAttribute("height",String(Math.round(1400*vb.height/vb.width)));
+  save("grain-preview.svg",new XMLSerializer().serializeToString(snapshot),"image/svg+xml;charset=utf-8");
+};
+$("csv").onclick=()=>{
+  if(updateFrame!==null) update();
+  if($("csv").disabled) return;
+  const rows=model.grids.flat().map(c=>[c.layer,c.sequence,c.letter,c.cycle,c.group,c.style,c.slot,c.angle,round(c.x),round(c.y),model.edge,'"'+coords(c.points)+'"'].join(","));
+  save("grain-cells.csv","\ufefflayer,sequence,layout,cycle,group,style,slot,angle_deg,x_mm,y_mm,edge_mm,clipped_outline_mm\r\n"+rows.join("\r\n"),"text/csv;charset=utf-8");
+};
+async function exportModel(format){
+  if(updateFrame!==null) update();
+  if($("export-"+format).disabled) return;
+  $("exportError").hidden=true;
+  try{
+    const plan=getPrintPlan();
+    updateVolume();
+    const deadline=Date.now()+60000;
+    while(!phaseResult?.phaseA){
+      if(phaseResult?.error) throw Error(phaseResult.error);
+      if(plan!==requestedPlan) throw Error("The design changed. Export the updated geometry again.");
+      if(Date.now()>deadline) throw Error("Geometry calculation is taking too long. Reduce the sample size and export again.");
+      await new Promise(resolve=>setTimeout(resolve,60));
+    }
+    if(!phaseResult.phaseA.indices.length) throw Error("No material A solid is available to export.");
+    const data=format==="stl"?Grain3D.exportPhaseSTL(phaseResult.phaseA):Grain3D.export3MF(model,{...plan,mesh:phaseResult.phaseA});
+    save("grain-strands."+format,data,data.type);
+  }catch(error){
+    $("exportError").textContent=error.message;
+    $("exportError").hidden=false;
+  }
+}
+$("export-stl").onclick=()=>exportModel("stl");
+$("export-3mf").onclick=()=>exportModel("3mf");
+$("export-project").onclick=saveProject;
+$("open-project").onclick=()=>$("projectFile").click();
+$("projectFile").onchange=async event=>{
+  const file=event.target.files[0];
+  event.target.value="";
+  if(!file) return;
+  try{
+    const project=checkProject(JSON.parse(await file.text()));
+    $("exportMenu").open=false;
+    if(isDirty()){
+      pendingProject=project;
+      showDiscardDialog(true);
+    }else openProject(project);
+  }catch{
+    $("exportMenu").open=true;
+    $("exportError").textContent="Choose a valid Grain Workbench project.";
+    $("exportError").hidden=false;
+  }
+};
+$("export-gcode").onclick=()=>{
+  $("exportMenu").open=false;
+  $("gcodeError").hidden=true;
+  $("gcodeDialog").showModal();
+};
+$("cancelGcode").onclick=()=>$("gcodeDialog").close();
+$("gcodeForm").onsubmit=event=>{
+  event.preventDefault();
+  if(updateFrame!==null) update();
+  try{
+    if($("export-gcode").disabled) throw Error("Resolve the specimen settings before exporting.");
+    const settings=Object.fromEntries([...new FormData(event.target)].map(([key,value])=>[key,+value]));
+    const code=Grain3D.exportGcode(model,$("strandWidth").valueAsNumber,settings,getRoadSpacing());
+    save("grain-strands.gcode",code,"text/plain");
+    $("gcodeDialog").close();
+  }catch(error){
+    $("gcodeError").textContent=error.message;
+    $("gcodeError").hidden=false;
+  }
+};
+$("exportMenu").addEventListener("toggle",()=>{if(!$("exportMenu").open) $("exportError").hidden=true});
+document.addEventListener("click",event=>{
+  if($("exportMenu").open&&!$("exportMenu").contains(event.target)) $("exportMenu").open=false;
+  const path=event.composedPath();
+  if(selectedCellId!==null&&!["unit","cellTools","patterns","interactive","canvas","grainColors","angleDialog"].some(id=>path.includes($(id)))) selectCell(null);
+});
+let phaseWorker, phaseTimer, sentPlan, requestedPlan, requestKey, volumeId=0, phaseResult, phasePreview;
+
+function restoreMaterials(design){
+  $("rodSpacing").value=design.dimensions.rodSpacing??"";
+  $("enablePhase").checked=design.phase?.enabled??false;
+  $("phaseFirst").value=design.phase?.first??"1";
+  $("phaseLast").value=design.phase?.last??"";
+  $("phaseColor").value=design.phase?.color??"#388cbd";
+}
+
+function showVolume(result){
+  const {a,b,envelope,components,error}=result;
+  $("fillRate").textContent=error?"Fill unavailable: "+error:
+    "Overall fill "+(100*a/envelope).toFixed(1)+"% · "+a.toFixed(2)+" mm³";
+  $("phaseStatus").textContent=error??(b===undefined
+    ? "Connected components A: "+components?.[0]
+    : "Boolean complement B "+(100*b/envelope).toFixed(1)+"% · Remaining void "+(100*Math.max(0,envelope-a-b)/envelope).toFixed(1)+
+      "% · Connected components A / B: "+components.join(" / "));
+  for(const material of ["A","B"]) $("exportPhase"+material).disabled=!result["phase"+material]?.indices.length;
+}
+
+function invalidateVolume(error){
+  ++volumeId;
+  clearTimeout(phaseTimer);
+  requestedPlan=requestKey=phaseResult=phasePreview=null;
+  showVolume({error});
+}
+
+function refreshPhasePreview(){
+  phasePreview=phaseResult?.phaseA
+    ?{...requestedPlan,phases:{...phaseResult,color:$("phaseColor").value,display:$("enablePhase").checked?$("phaseDisplay").value:"a"}}:null;
+}
+
+function updateVolume(){
+  if(!globalThis.Grain3D){ $("fillRate").textContent="Fill unavailable"; return; }
+  const enabled=$("enablePhase").checked;
+  $("phaseControls").hidden=!enabled;
+  const layers=model.grids.length;
+  $("phaseFirst").max=$("phaseLast").max=layers;
+  const first=$("phaseFirst").valueAsNumber;
+  const last=$("phaseLast").value===""?layers:$("phaseLast").valueAsNumber;
+  const valid=Number.isInteger(first)&&Number.isInteger(last)&&first>=1&&last>=first&&last<=layers;
+  const range=enabled&&valid?[first,last]:null;
+  let plan, error;
+  try { plan=getPrintPlan(); } catch (failure) { error=failure.message; }
+  const key=JSON.stringify([range,enabled,error]);
+  if(key===requestKey&&plan===requestedPlan) return;
+  clearTimeout(phaseTimer);
+  // A Boolean build is synchronous inside its worker. Cancel obsolete work
+  // rather than queueing every intermediate slider/input state behind it.
+  if(phaseWorker&&(plan!==sentPlan||!phaseResult)){
+    phaseWorker.terminate();
+    phaseWorker=sentPlan=null;
+  }
+  requestKey=key;
+  requestedPlan=plan;
+  phasePreview=phaseResult=null;
+  const id=++volumeId;
+  if(error){showVolume({error});return}
+  $("fillRate").textContent="Calculating fill…";
+  $("phaseStatus").textContent=valid?"Calculating material volumes…":"Select a valid layer range.";
+  $("exportPhaseA").disabled=$("exportPhaseB").disabled=true;
+  phaseTimer=setTimeout(()=>{
+    try {
+      if(!phaseWorker){
+        phaseWorker=Grain3D.createPhaseWorker();
+        phaseWorker.onmessage=({data})=>{
+          if(data.error) sentPlan=null;
+          if(data.id!==volumeId) return;
+          phaseResult=data;
+          showVolume(data);
+          refreshPhasePreview();
+          if(mode==="three") render();
+        };
+        phaseWorker.onerror=()=>{
+          phaseWorker.terminate();
+          phaseWorker=sentPlan=null;
+          showVolume({error:"The geometry engine could not start."});
+        };
+      }
+      const {width,height}=model;
+      phaseWorker.postMessage({id,range,geometry:plan===sentPlan?null:{width,height,plan:{...plan,layers:plan.layers.map(({tracks,regions,boundaries})=>({regions,boundaries,
+        tracks:tracks.map(({startFace,endFace,width,region})=>({startFace,endFace,width,region}))
+      }))}}});
+      sentPlan=plan;
+    } catch (failure) { showVolume({error:failure.message}); }
+  },200);
+}
+
+function setupMaterials(){
+  const examples=Grain3D.structureExamples;
+  const menu=$("structureExample");
+  examples.forEach(({name},i)=>menu.add(new Option(name,i)));
+  menu.onchange=()=>{
+    const custom=menu.value==="";
+    $("examplePurpose").textContent=custom
+      ?(priorCustomProject?"Restore your design from before loading the example.":"Use the current design without applying an example.")
+      :examples[+menu.value].purpose;
+    $("loadExample").textContent=custom&&priorCustomProject?"Restore custom design":"Load example";
+    $("loadExample").disabled=custom&&!priorCustomProject;
+  };
+  menu.onchange();
+  $("loadExample").onclick=()=>{
+    if(menu.value===""){
+      if(priorCustomProject) openExampleProject(priorCustomProject);
+      return;
+    }
+    const {angles,layouts}=examples[+menu.value];
+    const prior=captureDesign();
+    const modes=Object.fromEntries([...programSettings].filter(([name])=>name!==program)
+      .map(([name,state])=>[name,state.design]));
+    const base=priorCustomProject??structuredClone({version:1,program,design:prior,modes});
+    const units=Array.from({length:24},(_,i)=>{
+      const angle=angles[i%angles.length];
+      return Array.isArray(angle)?angle:[angle,angle,angle];
+    });
+    const design={...prior, total:String(angles.length), stackMode:"cycle", preset:"",
+      stackCount:String(layouts.length),stacks:{direct:layouts,cycle:layouts},
+      arrangement:"cycle",deleted:[],colors:[],units,angles:[],
+      phase:{...prior.phase,first:"1",last:""}};
+    const project={version:1,program:"point",design};
+    exampleProjects.set(project,{choice:menu.value,prior:base});
+    openExampleProject(project);
+  };
+  function openExampleProject(project){
+    if(isDirty()){
+      pendingProject=project;
+      showDiscardDialog(true);
+    }else openProject(project);
+  }
+  $("rodSpacing").addEventListener("input",()=>{
+    if(printFrame===null) printFrame=requestAnimationFrame(()=>{printFrame=null;render()});
+  });
+  for(const id of ["enablePhase","phaseFirst","phaseLast"]){
+    $(id).addEventListener("input",()=>{
+      if($("enablePhase").checked) $("renderStyle").value="print";
+      render();
+    });
+  }
+  for(const id of ["phaseColor","phaseDisplay"]){
+    $(id).addEventListener("input",()=>{refreshPhasePreview();render()});
+  }
+  for(const material of ["A","B"]) $("exportPhase"+material).onclick=()=>{
+    if(updateFrame!==null) update();
+    if(printFrame!==null) updateVolume();
+    const part=phaseResult?.["phase"+material];
+    if(!part?.indices.length) return;
+    const blob=Grain3D.exportPhaseSTL(part);
+    save("material-"+material.toLowerCase()+".stl",blob,blob.type);
+  };
+  window.addEventListener("pagehide",event=>{
+    if(!event.persisted) phaseWorker?.terminate();
+  });
+}
+
+if(globalThis.Grain3D) setupMaterials();
+if(globalThis.Grain3D&&globalThis.ResizeObserver){
+  preview=Grain3D.createPreview($("interactive"),palette,status=>{
+    const message={
+      loading:"Preparing the 3D view…",
+      lost:"The WebGL context was lost. Waiting for the browser to restore it.",
+      error:"The 3D view could not render. An SVG preview is available below.",
+    }[status];
+    $("renderNotice").hidden=!message;
+    $("renderStatus").textContent=message||"";
+    $("retry3d").hidden=status!=="lost"&&status!=="error";
+    viewer.toggleAttribute("hidden",status!=="error");
+    if(status==="error"&&model) renderSvg(1,[0,0]);
+  },(cell,renderedModel)=>{
+    if(renderedModel===model&&model.program===program) selectCell(cell);
+  });
+  $("retry3d").onclick=()=>preview.retry();
+  window.addEventListener("pagehide",event=>{if(!event.persisted) preview.dispose()});
+  mode="three";
+  $("interactive").hidden=$("printTools").hidden=$("viewHelp").hidden=false;
+  viewer.setAttribute("hidden","");
+  preview.show(true);
+}
+syncStackControls();
+syncArrangement();
+update();
+savedDesign=captureDesign();
+</script>
+</html>
