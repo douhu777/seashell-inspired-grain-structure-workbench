@@ -2,8 +2,6 @@
 
 **Repaired source: [douhu777/seashell-inspired-grain-structure-workbench](https://github.com/douhu777/seashell-inspired-grain-structure-workbench)**
 
-Based on the original [yinzxmail-cmd workbench](https://github.com/yinzxmail-cmd/seashell-inspired-grain-structure-workbench), deployment revision `9fa0285`. The original live demo belongs to the upstream project and does not automatically receive these changes. Open this repository's `index.html` locally to use the repairs.
-
 Design layered hexagonal grain structures inspired by seashell microstructures. Set grain orientations and layer offsets, inspect the deposited strands in 3D, and export the mesh, data, or printer toolpaths. The workbench runs entirely in the browser.
 
 ## Quick start
